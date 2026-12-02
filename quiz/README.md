@@ -97,3 +97,7 @@ The config values in `firebase-config.js` are public by design; the [rules](data
 ## Privacy
 
 Only a nickname, the answers and the game 2 log entries (about a fictional case) are stored, on servers in the EU (Belgium). No names, e-mails or IP addresses are saved by the app. The trainer deletes the room data after the session.
+
+## Demo videos
+
+[`demos/`](demos/) has one page per activity with a short video (host screen + 4 phones, recorded in demo mode): `demos/1-quiz/`, `demos/2-game1-five-steps/`, `demos/3-game2-write-the-log/`, `demos/4-quiz-again/`. Published at https://algoga22.github.io/Focus-Activity-Training3/demos/. The trainer menu links to it.

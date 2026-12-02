@@ -204,7 +204,7 @@ function buildMenu() {
         ${done(AFTER)}<span class="go">Open the final quiz <i class="fa-solid fa-arrow-right"></i></span>
       </button>
     </section>
-    <p class="muted"><i class="fa-solid fa-circle-info"></i> Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data.</p>`;
+    <p class="muted"><i class="fa-solid fa-circle-info"></i> Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data. · <a href="demos/" target="_blank"><i class="fa-solid fa-circle-play"></i> Watch the demo videos</a></p>`;
   setActions([]);
 }
 $('#main').addEventListener('click', (e) => { const b = e.target.closest('.menu-card[data-act]'); if (b) actions[b.dataset.act]?.(); });
