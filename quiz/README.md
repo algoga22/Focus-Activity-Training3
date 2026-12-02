@@ -1,33 +1,51 @@
-# Quiz and game app (Challenges 2 and 3)
+# Quiz and game app (joint training: quiz, game 1 and game 2)
 
-Our own Kahoot-style web app for the session. The trainer screen opens on a **menu** with three activities:
+Our own Kahoot-style web app for the session, adapted to the joint training plan: the **5 first-hour steps
+STOP – TELL – SECURE – LOG – ESCALATE** and the 4 learning outcomes (LO1 Recognise, LO2 Apply the 5 steps, LO3 Contact
+CIRCL / CNPD, LO4 Record in a log). The trainer screen opens on a **menu** with four activities:
 
-- **Quiz: what would you do?** The diagnostic quiz of [Challenge 2](../02-learner-assessment/), minutes 5–10. The right answers stay hidden.
-- **Game: Put out the fire.** The serious game of [Challenge 3](../03-serious-game/), minutes 26–41.
-- **Quiz again: what have we learned?** The same 5 questions at minutes 53–56 (30 s each), then the **before / after** comparison: % of right answers per objective at the start and at the end, team score, how many people improved, the misconceptions that remain, and every person's progress. Each phone shows that person's own score at the start and at the end.
+- **Quiz: what would you do?** The diagnostic quiz (Challenge 2), minutes 3–8: the 5 questions of the joint plan, one per learning outcome (two for LO2). The right answers stay hidden.
+- **Game 1: Put out the fire, the 5 steps.** The voting game to learn the 5 steps (Challenge 3), minutes 23–35.
+- **Game 2: Write the log.** The scenario game to practise writing the incident log (Challenge 4), minutes 35–47.
+- **Quiz again: what have we learned?** The same 5 questions at minutes 52–57 (30 s each), then the **before / after** comparison: % of right answers per objective at the start and at the end, team score, how many people improved, the misconceptions that remain, and every person's progress. Each phone shows that person's own score at the start and at the end.
 
 Participants scan a QR code, pick a nickname and answer on their phone: no app, no account. They join **once**. When the trainer switches activity (button **Menu**), the phones follow by themselves. **The answers of every activity are kept** in the room, so the final quiz can be compared with the first one, and the game debrief shows the quiz result at the start next to each objective.
 
 | Page | Who | What it does |
 |---|---|---|
-| `host.html` | Trainer (projected) | Creates a room with a 4-digit code and QR, then the menu (quiz, game, final quiz). Shows who joined, the questions, a timer, the answers, then the results per learning objective, CSV export and data deletion |
-| `index.html` | Participants (phone) | Join with the QR or the code, choose a nickname, answer by tapping. Quiz: Q1 allows several answers, answers can be changed until the trainer closes the question. Game: the first tap locks the answer |
+| `host.html` | Trainer (projected) | Creates a room with a 4-digit code and QR, then the menu (quiz, game 1, game 2, final quiz). Shows who joined, the questions, a timer, the answers, then the results per learning objective, CSV export and data deletion |
+| `index.html` | Participants (phone) | Join with the QR or the code, choose a nickname, answer by tapping. Quiz: answers can be changed until the trainer closes the question. Game 1: the first tap locks the answer. Game 2: a 3-step form (log row, contacts, holding statement), saved as they type |
 
-**Look and feel:** Digital Learning Hub branding and an "incident response team" theme for Training 3. Each question is an *incident* with its own animated illustration ([`scenes.js`](scenes.js)): a radar, a ransom screen, Friday 18:00, incident notes, a suspicious email. Every option has a colour, a letter and an icon; every participant gets an avatar and can ask for a random "cyber name"; the results end with a *mission debrief*. Branding and trainer names are in [`brand.js`](brand.js).
+**Look and feel:** Digital Learning Hub branding and an "incident response team" theme for Training 3. Each question is an *incident* with its own animated illustration ([`scenes.js`](scenes.js)): a fake President's email, a ransom screen, a hijacked mailbox, a lost laptop and the 72-hour clock, the incident log. Every option has a colour, a letter and an icon; every participant gets an avatar and can ask for a random "cyber name"; the results end with a *mission debrief*. Branding is in [`brand.js`](brand.js) (no trainer names on screen).
 
-The questions, the answer key and the scoring (2 / 1 / 0, max 10) are in [`questions.js`](questions.js), the same as in the [Challenge 2 README](../02-learner-assessment/README.md).
+The questions, the answer key and the scoring (2 points per right answer, max 10) are in [`questions.js`](questions.js). They are the 5 questions of the joint training plan.
 
-## The game: Put out the fire
+## Game 1: Put out the fire, the 5 steps
 
-Content and rules: [`game.js`](game.js). Trainer screen: [`host-game.js`](host-game.js). Concept: [`game-concept.pdf`](../03-serious-game/concept/game-concept.pdf).
+Content and rules: [`game.js`](game.js). Trainer screen: [`host-game.js`](host-game.js).
 
-- **4 rooms of the NGO = 4 rounds**, one real incident each: work phone lost on the bus, hacked Facebook page, list sent to the wrong person, ransomware.
-- **Each round = 4 phases**, the steps of the rule: *Is it a fire?* (recognise), *Cut the fire* (stop and disconnect), *Call the firefighters* (report), *Fire report* (write down). Each phase has 1 right move and 2 **trap cards** (the classic mistakes and the quiz misconceptions).
-- **One fire per room for the whole team.** It grows 1.6 % per second while people answer. When the phase closes it goes down with the share of right answers (water, up to −40 %) and up with the share of trap cards (petrol, up to +30 %). A room that ends under 50 % is *saved*, otherwise *damaged*; at 100 % it *burns down* and the next room starts at 45 % instead of 20 % (*the fire spreads*).
-- **Surprise:** in the last room a "hacker" message from "Anna (management)" asks to pay and keep it secret.
+- **3 rooms of the NGO = 3 rounds**, one incident each (the DLH scenarios): *The malicious attachment* (a fake "Ministry" zip turns into ransomware: John's story), *The lost laptop* (unencrypted, donor list on it), *The hijacked mailbox* (password typed on a fake Microsoft 365 page).
+- **Each round = 5 votes, one per step: Stop, Tell, Secure, Log, Escalate.** Each vote has 1 right move and 2 **trap cards** (the classic mistakes: restart, pay, use the infected device, reset on the same computer, passwords or guesses in the log, "small NGOs are exempt", …). After each vote the screen explains why.
+- **One fire per room for the whole team** (the "NGO safety meter"). It grows 1.4 % per second while people vote. When the vote closes it goes down with the share of right answers (water, up to −36 %) and up with the share of trap cards (petrol, up to +28 %). A room that ends under 50 % is *saved*, otherwise *damaged*; at 100 % it *burns down* and the next room starts at 45 % instead of 20 % (*the fire spreads*).
 - **Points for everyone:** 100 for a right move + up to 50 for speed. Leaderboard after each room.
-- **Pace:** the trainer starts each room. The phases then run by themselves: 25 s to answer (or less, if everybody has answered), 9 s for the result with the explanation, then the next phase. **Pause** stops the countdown, so you can comment.
-- **Debrief:** rooms saved, right moves per objective (LO1–LO4, plus LO5 = trap cards avoided), the most chosen trap cards, top 3, every player's answers and a CSV.
+- **Pace:** the trainer starts each room. The votes then run by themselves: 30 s to vote (or less, if everybody has voted), 10 s for the result with the explanation, then the next step. **Pause** stops the countdown, so you can comment. About 3 minutes per room.
+- **No phones?** Teams hold up A/B/C cards and one trainer reads the majority aloud (the phones are the main way: the fire reacts to every vote).
+- **Debrief:** rooms saved, right moves per step (with the quiz result at the start for the same objective), the most chosen trap cards, top 3, every player's answers and a CSV.
+
+## Game 2: Write the log
+
+Content, checks and model answer: [`log.js`](log.js). Trainer screen: [`host-log.js`](host-log.js).
+
+1. **Show the case** (*The compromised treasurer email*, ASBL Solidarité): a timeline of what happened this morning. The Treasurer typed her password on a fake Microsoft 365 page; her mailbox asked for €4,200 to a new IBAN with the list of 180 donors attached; the transfer was made; you called her, Tom and the Director. The last line is a distractor on purpose: a colleague blames the Treasurer and gives her password.
+2. **Start writing (8 min):** in pairs, on one phone, three tabs:
+   1. **Log row**, the same 5 columns as Part B of the handout: date & time, logged by, what happened & evidence, affected systems, data & people, actions taken & who was called.
+   2. **Who to call now:** 5 right contacts (IT / M365 admin, bank fraud desk, police 113, CIRCL, CNPD within 72 h) and 3 trap cards.
+   3. **Holding statement:** the three blanks of the handout's template.
+
+   Everything is saved as they type; **Hand in** marks the entry as finished. The trainer screen shows the clock and who has handed in.
+3. **Close and review:** the entries appear on the main screen **anonymously** (Entry 1, 2, …), each with automatic checks: exact times, key facts (4 of 5), data and systems named, evidence kept, who was called and when, **no password**, **no guesses or blame**, right contacts, holding statement. Click an entry to show it big and discuss it. **Model log** shows a good answer, **Results** the share of entries that pass each check, the contacts forgotten and the trap contacts ticked. Each phone shows its own checks and the model log.
+
+The checks are simple text rules (times like 09:18, key words), so they are a starting point for the discussion, not a grade.
 
 **Correct answers are not shown at the start**: the quiz is a diagnostic, the answers are covered during the session, and the same questions are asked again at the end. In the final quiz the trainer can reveal them on the main screen (*Show correct answer*).
 
@@ -39,7 +57,7 @@ Add `?demo` to the address (or leave the Firebase config empty) to run the app i
 cd quiz && python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000/host.html?demo>, choose the quiz or the game, then open the link shown under the QR in one or more new tabs.
+Open <http://localhost:8000/host.html?demo>, choose an activity, then open the link shown under the QR in one or more new tabs.
 
 ## Set-up for real use (one time, ~10 minutes)
 
@@ -56,7 +74,10 @@ The phones and the trainer screen talk through a free **Firebase Realtime Databa
 The config values in `firebase-config.js` are public by design; the [rules](database.rules.json) protect the data:
 - only signed-in (anonymous) users can read a room, and only if they know its code;
 - only the device that created a room can change it or delete it;
-- participants can only write their own nickname and their own answer, only for the open question.
+- participants can only write their own nickname and their own answer, only for the open question;
+- in game 2, participants can only write their own log entry, only while the writing time is open.
+
+**The rules changed for game 2** (new `logs` part). After pulling this version, paste [`database.rules.json`](database.rules.json) again in **Realtime Database → Rules → Publish** (or `npx firebase-tools deploy --only database`). Without it, the phones cannot save their log entries (demo mode works without it).
 
 ## On the day
 
@@ -64,15 +85,15 @@ The config values in `firebase-config.js` are public by design; the [rules](data
 2. Show the QR while you introduce yourselves, so people join before the quiz starts. Online: **Copy link for the chat**.
 3. Keyboard: `→`, `Space` or `Enter` = main button (start, close answers, next).
    **Restart** (during or after an activity) goes back to the waiting room and deletes the answers of that activity; participants stay connected and do not need to scan again.
-4. Minute 26: **Menu → Game**. Minute 53: **Menu → Quiz again**. The menu marks the activities already played; their results are kept.
-5. At the end: **Download CSV** in the before / after screen (both quizzes per person) and in the game debrief (evidence for Challenge 3), then **Delete data** (deletes the whole room).
+4. Minute 23: **Menu → Game 1**. Minute 35: **Menu → Game 2**. Minute 52: **Menu → Quiz again**. The menu marks the activities already played; their results are kept.
+5. At the end: **Download CSV** in the before / after screen (both quizzes per person) in the game 1 debrief and in the game 2 review (evidence for Challenges 3 and 4), then **Delete data** (deletes the whole room).
 
 **Restart** only deletes the answers of the activity you are in. Starting an activity that was already played asks for confirmation first.
 
 **Reset room** (top right, always visible) starts the whole room from zero: it deletes the room (the answers of all activities and the list of participants) and opens a new one with a **new room code and QR code**, so participants scan again. Useful to rehearse, or to reuse the room with a new group.
 
-**No internet at the venue?** Use the paper [answer sheet](../02-learner-assessment/answer-sheet.pdf) (Start and End columns) and read the questions aloud from [the Challenge 2 README](../02-learner-assessment/README.md#the-quiz).
+**No internet at the venue?** Read the quiz and game 1 questions aloud (they are in [`questions.js`](questions.js) and [`game.js`](game.js)) and let people answer with A/B/C/D colour cards. Game 2 works on paper with Part B of the handout (the incident log) and the case printed from the trainer screen.
 
 ## Privacy
 
-Only a nickname and the answers are stored, on servers in the EU (Belgium). No names, e-mails or IP addresses are saved by the app. The trainer deletes the room data after the session.
+Only a nickname, the answers and the game 2 log entries (about a fictional case) are stored, on servers in the EU (Belgium). No names, e-mails or IP addresses are saved by the app. The trainer deletes the room data after the session.

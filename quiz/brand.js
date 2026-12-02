@@ -1,6 +1,5 @@
 // Branding and playful bits shared by the trainer screen and the phone page.
 
-export const TRAINERS = 'Divya Ravichandran, Álvaro Gómez García & Mohammed Krayem';
 export const TRAINING = 'Training 3 · When something goes wrong';
 export const BOOTCAMP = 'Cybersecurity for NGOs Bootcamp';
 

@@ -1,72 +1,71 @@
-// Challenge 2 – diagnostic quiz. Single source for the questions, the answer key and the scoring.
+// Challenge 2 – diagnostic quiz (the 5 questions of the joint training plan, one per learning outcome; LO2 has two). Single source for the questions, the answer key and the scoring.
 // Keep in sync with 02-learner-assessment/README.md. Icons: Font Awesome 6 (free, solid) names.
 
 export const QUESTIONS = [
   {
-    key: 'q1', lo: 'LO1 Recognise', loIcon: 'magnifying-glass', multi: true,
-    text: 'Which of these situations are security incidents?',
-    hint: 'Choose all that apply',
+    key: 'q1', lo: 'LO1 Recognise', loIcon: 'magnifying-glass',
+    text: 'An urgent email from your Board President: "Pay the event supplier today, to this NEW IBAN, before 17:00. I am in a meeting, don\'t call me." What is this a classic sign of?',
     options: {
-      A: "You lose the work phone with the beneficiaries' contacts on the bus",
-      B: 'Your computer shows "Windows updates installed, please restart"',
-      C: "Your email account sends messages that you didn't write",
-      D: "You send the list of volunteers' home addresses to the wrong person",
+      A: 'Normal board urgency: pay it before 17:00',
+      B: 'A cyber incident: someone is impersonating the President',
+      C: 'A bank software update',
+      D: 'A harmless spam newsletter',
     },
-    icons: { A: 'mobile-screen-button', B: 'rotate', C: 'envelopes-bulk', D: 'address-book' },
-    correct: 'ACD',
-    misconception: '"An incident is only a virus or a hacker" (a lost phone or a wrong email does not count)',
-  },
-  {
-    key: 'q2', lo: 'LO2 First steps', loIcon: 'power-off',
-    text: 'A message fills your screen: "Your files are locked. Pay €500 to get them back." What do you do first?',
-    options: {
-      A: 'Switch the computer off completely, so the virus stops',
-      B: 'Turn off the Wi-Fi or unplug the cable, and leave the computer on',
-      C: 'Run the antivirus to remove the virus yourself',
-      D: 'Pay quickly, so the NGO does not lose its files',
-    },
-    icons: { A: 'power-off', B: 'plug-circle-xmark', C: 'shield-virus', D: 'money-bill-wave' },
+    icons: { A: 'business-time', B: 'user-secret', C: 'building-columns', D: 'newspaper' },
     correct: 'B',
-    misconception: '"Switching off / fixing it myself is safest" (it erases clues; paying fixes nothing)',
+    misconception: '"An incident looks like a hacked screen" (social engineering and fake bosses count too)',
   },
   {
-    key: 'q3', lo: 'LO3 Report', loIcon: 'phone-volume',
-    text: "It's Friday at 18:00. You clicked a strange link and now your computer is acting oddly. Your coordinator has gone home. What do you do?",
+    key: 'q2', lo: 'LO2 Stop', loIcon: 'hand',
+    text: 'You open an attachment on the NGO laptop and a message says your files are being encrypted. What do you do in the first 60 seconds?',
     options: {
-      A: 'Email the coordinator from this computer, so it is in writing',
-      B: 'Ask a friend who is good with computers to have a look',
-      C: 'Call the backup contact person now',
-      D: 'Wait an hour: if it looks normal again, there is no need to report it',
+      A: 'Delete the email and restart the laptop',
+      B: 'Reply to the email to ask who sent it',
+      C: 'Turn off the Wi-Fi or unplug the cable, and stop clicking',
+      D: 'Pay the small fee at once to unlock the files',
     },
-    icons: { A: 'envelope', B: 'user-group', C: 'phone-volume', D: 'hourglass-half' },
+    icons: { A: 'power-off', B: 'reply', C: 'plug-circle-xmark', D: 'money-bill-wave' },
     correct: 'C',
-    misconception: '"It can wait / someone I know can fix it" (report now, by phone, to the right person)',
+    misconception: '"Restart / delete it / pay" (restarting erases clues, Wi-Fi on lets it spread, paying fixes nothing)',
   },
   {
-    key: 'q4', lo: 'LO4 Write down', loIcon: 'pen-to-square',
-    text: 'You have reported an incident. What is the most useful thing to write down?',
+    key: 'q3', lo: 'LO2 Tell & secure', loIcon: 'phone-volume',
+    text: 'You think an attacker has taken over your NGO email account. How do you warn your manager and change your password?',
     options: {
-      A: 'When it happened, what you saw and what you did, with a photo of the screen',
-      B: 'Which virus or hacker you think caused it',
-      C: 'Nothing: the IT person can find everything in the computer',
-      D: 'A short message: "computer problem, please help"',
+      A: 'Email all staff from that account, and change the password on the same computer',
+      B: 'Call your manager, and change the password from a separate clean device (and check MFA)',
+      C: 'Wait for tomorrow\'s team meeting to mention it',
+      D: 'Post a warning on the NGO\'s public Facebook page',
     },
-    icons: { A: 'camera', B: 'user-secret', C: 'user-gear', D: 'note-sticky' },
+    icons: { A: 'envelopes-bulk', B: 'mobile-screen-button', C: 'calendar-days', D: 'bullhorn' },
+    correct: 'B',
+    misconception: '"Use the same email / computer" (the attacker reads that mailbox; reset from a clean device)',
+  },
+  {
+    key: 'q4', lo: 'LO3 Escalate', loIcon: 'building-shield',
+    text: 'A volunteer loses an unencrypted laptop with personal data on 400 beneficiaries. Besides management and IT, who in Luxembourg is relevant, and what is the deadline?',
+    options: {
+      A: 'CIRCL for technical help, and the CNPD within 72 hours (GDPR)',
+      B: 'Only the local commune, within 30 days',
+      C: 'Nobody: small NGOs are exempt from the GDPR breach rules',
+      D: 'Only the laptop vendor, within 6 months',
+    },
+    icons: { A: 'building-shield', B: 'landmark', C: 'ban', D: 'store' },
     correct: 'A',
-    misconception: '"I need to explain the technical cause" / "Documenting is the IT person\'s job"',
+    misconception: '"Small NGOs are exempt" / not knowing CIRCL and the 72-hour CNPD rule',
   },
   {
-    key: 'q5', lo: 'LO5 Avoid mistakes', loIcon: 'ban',
-    text: 'A colleague says: "Just delete that strange email and forget about it." What do you do?',
+    key: 'q5', lo: 'LO4 Log', loIcon: 'clipboard-list',
+    text: 'Which of these is a correct entry for your NGO\'s incident log?',
     options: {
-      A: "Delete it: once it's gone, the danger is gone",
-      B: 'Forward it to the whole team to warn them',
-      C: 'Reply to the sender to ask if it is genuine',
-      D: "Keep it, don't click anything and report it",
+      A: '"Someone probably hacked us because Jean uses weak passwords like Ngo2025!"',
+      B: '"14:15 volunteer reported missing laptop · 14:20 IT remote-locked it · 14:30 Director informed, to assess the CNPD notice"',
+      C: 'Nothing: better not to write anything in case the authorities ask to see it',
+      D: 'Only log incidents where money was actually stolen',
     },
-    icons: { A: 'trash-can', B: 'share-from-square', C: 'reply', D: 'flag' },
-    correct: 'D',
-    misconception: '"Deleting = safe" / "Forwarding or replying helps"',
+    icons: { A: 'user-secret', B: 'clipboard-list', C: 'eye-slash', D: 'money-bill-wave' },
+    correct: 'B',
+    misconception: '"Guesses, blame or passwords in the log" / "better not to write anything down"',
   },
 ];
 
@@ -78,12 +77,11 @@ export const answerKey = (Q, mode) => (mode === AFTER ? `${Q.key}-after` : Q.key
 
 export const MAX_POINTS = QUESTIONS.length * 2;
 
-/** Points for one answer (a string of letters, e.g. "ACD"): 2 good, 1 partial, 0 wrong. */
+/** Points for one answer (a string of letters, e.g. "ACD"): 2 good, 1 partial (multi-choice questions only), 0 wrong. */
 export function score(question, choice) {
   if (!choice) return 0;
   if (choice === question.correct) return 2;
   if (!question.multi) return 0;
-  // Q1: partial if at least one correct situation was ticked (1–2 correct, or B included)
   const hits = [...choice].filter((l) => question.correct.includes(l)).length;
   return hits > 0 ? 1 : 0;
 }

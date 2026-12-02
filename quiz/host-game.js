@@ -1,4 +1,4 @@
-// Trainer screen of the game "Put out the fire" (Challenge 3). host.js handles the room, the menu and the lobby;
+// Trainer screen of the game "Put out the fire" (Challenge 3, game 1: the 5 steps). host.js handles the room, the menu and the lobby;
 // this module draws the rounds and drives the game: the trainer starts each room, the phases then run by themselves.
 import {
   ROOMS, PHASES, TRAPS_LO, ALL_STEPS, QUESTION_SECONDS, REVEAL_SECONDS, START_FIRE, SPREAD_FIRE,
@@ -245,9 +245,10 @@ export function createGame(ctx) {
     lo.push({ name: 'Avoid the traps', ...TRAPS_LO, n: answers.length, rate: answers.length ? answers.filter((x) => x.kind === 'good').length / answers.length : 0 });
     const traps = {};
     rows.forEach((r) => r.per.forEach((x, i) => { if (x.kind === 'trap') { const name = ALL_STEPS[i].step.options[x.choice].trap; traps[name] = (traps[name] || 0) + 1; } }));
-    // Same objective in the quiz at the start (phase s ↔ question s+1, trap cards ↔ Q5), to show progress
-    lo.forEach((x, i) => {
-      const Q = QUESTIONS[i];
+    // Same objective in the quiz at the start (each phase names its quiz question), to show progress
+    lo.forEach((x) => {
+      const Q = QUESTIONS.find((q) => q.key === x.quiz);
+      if (!Q) return;
       const list = rows.map((r) => getRoom().answers?.[Q.key]?.[r.uid]?.choice).filter(Boolean);
       x.quiz = list.length ? list.filter((c) => score(Q, c) === 2).length / list.length : null;
     });

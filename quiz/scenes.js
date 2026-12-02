@@ -4,11 +4,10 @@
 const i = (name, cls = '') => `<i class="fa-solid fa-${name} ${cls}"></i>`;
 
 export const SCENES = {
-  // Which of these are incidents? A radar scanning four situations
-  q1: `<div class="scene s-radar">
-      <div class="radar"><span class="sweep"></span>${i('triangle-exclamation', 'center-icon')}</div>
-      <span class="blip b1">${i('mobile-screen-button')}</span><span class="blip b2">${i('rotate')}</span>
-      <span class="blip b3">${i('envelopes-bulk')}</span><span class="blip b4">${i('address-book')}</span>
+  // Fake Board President asking for a payment to a new IBAN
+  q1: `<div class="scene s-mail">
+      <div class="mail">${i('envelope')}<span class="hook">${i('user-secret')}</span></div>
+      <div class="bubble">"New IBAN · pay before 17:00 · don't call me"</div>
     </div>`,
   // Ransom screen
   q2: `<div class="scene s-ransom">
@@ -19,20 +18,20 @@ export const SCENES = {
         <div class="countdown">23:59:42</div>
       </div></div><div class="stand"></div>
     </div>`,
-  // Friday evening, strange link, coordinator gone
-  q3: `<div class="scene s-friday">
-      <div class="clock-card"><span>FRIDAY</span><b>18:00</b></div>
-      <div class="laptop">${i('laptop')}<span class="bug">${i('bug')}</span></div>
-      <div class="door">${i('door-closed')}<small>Coordinator<br>gone home</small></div>
+  // Hijacked email account
+  q3: `<div class="scene s-mail">
+      <div class="mail">${i('envelopes-bulk')}<span class="hook">${i('user-secret')}</span></div>
+      <div class="bubble">Your account is sending emails you never wrote</div>
     </div>`,
-  // Writing things down
-  q4: `<div class="scene s-notes">
-      <div class="notepad"><b>Incident notes</b><span>What happened?</span><span>When?</span><span>What did I see?</span>${i('pencil', 'pencil')}</div>
+  // Lost laptop with personal data, and the 72-hour clock
+  q4: `<div class="scene s-friday">
+      <div class="clock-card"><span>CNPD DEADLINE</span><b>72 h</b></div>
+      <div class="laptop">${i('laptop')}<span class="bug">${i('question')}</span></div>
+      <div class="door">${i('bus')}<small>Lost on<br>the bus</small></div>
+    </div>`,
+  // The incident log
+  q5: `<div class="scene s-notes">
+      <div class="notepad"><b>Incident log</b><span>14:15 ...</span><span>14:20 ...</span><span>14:30 ...</span>${i('pencil', 'pencil')}</div>
       <div class="photo">${i('camera')}<span class="flash"></span></div>
-    </div>`,
-  // "Just delete it"
-  q5: `<div class="scene s-mail">
-      <div class="mail">${i('envelope')}<span class="hook">${i('fish')}</span></div>
-      <div class="bubble">"Just delete it and forget about it!"</div>
     </div>`,
 };

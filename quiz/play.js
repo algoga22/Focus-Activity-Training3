@@ -4,6 +4,8 @@ import { SCENES } from './scenes.js?v=__V__';
 import { wordmark, avatar, cyberName, TRAINING, BOOTCAMP } from './brand.js?v=__V__';
 import { ROOMS, PHASES, QUESTION_SECONDS, GAME_TITLE, stepOf, kind, points, liveFire, outcome, resultsOf, leaderboard } from './game.js?v=__V__';
 import { fireMeter, setFire, hackerBubble } from './host-game.js?v=__V__';
+import { LOG_TITLE, CASE, FIELDS, CONTACTS, STATEMENT, MODEL, MODEL_NEXT, WRITE_MINUTES, checks, scoreOf, MAX_SCORE, RIGHT_CONTACTS } from './log.js?v=__V__';
+import { caseTimeline, checkChips, logTable, contactList, statementText } from './host-log.js?v=__V__';
 
 const params = new URLSearchParams(location.search);
 const app = document.getElementById('app');
@@ -94,6 +96,7 @@ function onRoom(r) {
     return;
   }
   if (room.mode === 'game') return gameView(me);
+  if (room.mode === 'log') return logView(me);
   const after = room.mode === AFTER;
   if (phase === 'lobby') {
     app.innerHTML = `${top(`<span class="pill">Room ${code}</span>`)}
@@ -222,7 +225,7 @@ function gameView(me) {
       <div class="center"><div class="big-icon good"><i class="fa-solid fa-fire-extinguisher"></i></div><div class="kicker">Mission complete</div>
         <h1>${saved} of ${ROOMS.length} rooms saved</h1>
         <div class="score-card"><div><b>${myPoints()}</b><small>points</small></div><div><b>${rank}<span>/${of}</span></b><small>your rank</small></div></div>
-        <p class="muted">Remember the four steps: Stop, Disconnect, Report, Write down. Thanks, firefighter!</p></div>${foot}`;
+        <p class="muted">Remember the five steps: Stop, Tell, Secure, Log, Escalate. Thanks, firefighter!</p></div>${foot}`;
     confetti();
   }
 }
@@ -281,6 +284,117 @@ function gameReveal(me) {
       ${fireMeter(s.fire)}
       ${s.burnt ? '<div class="spread"><i class="fa-solid fa-fire"></i> This room has burnt down!</div>' : ''}</div>${foot}`;
   if (k === 'good') navigator.vibrate?.(30); else if (k === 'trap') navigator.vibrate?.([60, 40, 60]);
+}
+
+// ---------------------------------------------------------------- game 2 "Write the log"
+function logView(me) {
+  const s = room.state;
+    const pill = top(`<span class="pill">${avatar(be.uid).replace('class="avatar ', 'style="font-size:.7em" class="avatar ')} ${esc(me.nick)}</span>`);
+  if (s.phase === 'lobby') {
+    app.innerHTML = `${top(`<span class="pill">Room ${code}</span>`)}
+      <div class="center">${avatar(be.uid, 'xl')}<div class="kicker">Game 2 · ${esc(LOG_TITLE)}</div>
+        <h1>Get your pen ready, ${esc(me.nick)}!</h1>
+        <div class="rules phone">
+          <span><i class="fa-solid fa-user-group"></i> Work <b>in pairs</b>: one phone per pair is enough</span>
+          <span><i class="fa-solid fa-book-open"></i> Read a <b>real-life case</b></span>
+          <span><i class="fa-solid fa-pen"></i> Write <b>one log row</b>, pick <b>who to call</b>, fill in the <b>holding statement</b></span></div>
+        <span class="pill"><i class="fa-solid fa-satellite-dish fa-beat-fade"></i> Waiting for the trainer…</span></div>${foot}`;
+  } else if (s.phase === 'brief') {
+    app.innerHTML = `${pill}
+      <div><div class="kicker"><i class="fa-solid fa-book-open"></i>Read the case · ${esc(CASE.day)}</div><h1>${esc(CASE.title)}</h1></div>
+      <p class="case-role">${esc(CASE.role)}</p>${caseTimeline(esc, 'phone')}
+      <span class="pill"><i class="fa-solid fa-satellite-dish fa-beat-fade"></i> Writing starts soon…</span>${foot}`;
+  } else if (s.phase === 'write') logForm(me, pill);
+  else if (s.phase === 'review') logReview(pill);
+}
+
+function logForm(me, pill) {
+  const entry = { contacts: '', ...(room.logs?.[be.uid] || {}) };
+  delete entry.at;
+  let tab = 0;
+  const field = (f) => `<label class="log-field"><span><i class="fa-solid fa-${f.icon}"></i> ${esc(f.label)}</span><small class="muted">${esc(f.hint)}</small>
+    <textarea data-k="${f.key}" rows="${f.rows}" maxlength="1200">${esc(entry[f.key] || '')}</textarea></label>`;
+  const blank = (part) => `<input class="blank-input" data-k="${part.key}" maxlength="120" placeholder="${esc(part.ph)}" value="${esc(entry[part.key] || '')}">`;
+  app.innerHTML = `${pill}<div class="log-form" id="lf">
+    <details class="case-box"><summary><i class="fa-solid fa-book-open"></i> ${esc(CASE.title)} · read the case again</summary>
+      <p class="case-role">${esc(CASE.role)}</p>${caseTimeline(esc, 'phone')}</details>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="0"><b>1</b> Log row</button><button type="button" data-tab="1"><b>2</b> Who to call</button><button type="button" data-tab="2"><b>3</b> Statement</button></div>
+    <section class="tab-page" data-page="0">
+      <p class="muted" style="margin:0">Facts and exact times only. Never passwords, guesses or blame.</p>
+      ${FIELDS.map(field).join('')}</section>
+    <section class="tab-page" data-page="1">
+      <p class="muted" style="margin:0">It is 09:30. Who must be contacted <b>now</b>? Tick all that apply.</p>
+      <div class="choices multi contacts-pick">${Object.entries(CONTACTS).map(([l, c]) =>
+        `<button type="button" class="choice pick" data-l="${l}" aria-pressed="false"><i class="ico fa-solid fa-${c.icon}"></i><span>${esc(c.t)}</span></button>`).join('')}</div></section>
+    <section class="tab-page" data-page="2">
+      <p class="muted" style="margin:0">Donors call before the facts are clear. Fill in the three blanks.</p>
+      <p class="statement-form">“${STATEMENT.map((part) => (typeof part === 'string' ? esc(part) : blank(part))).join('')}”</p></section>
+    <div class="row form-nav"><button type="button" class="btn ghost" id="prev"><i class="fa-solid fa-arrow-left"></i></button>
+      <button type="button" class="btn alert" id="nextTab">Next <i class="fa-solid fa-arrow-right"></i></button></div>
+    <div id="status" aria-live="polite"></div></div>${foot}`;
+  const form = document.getElementById('lf');
+
+  const paintTabs = () => {
+    app.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', Number(b.dataset.tab) === tab));
+    app.querySelectorAll('[data-page]').forEach((p) => p.classList.toggle('hidden', Number(p.dataset.page) !== tab));
+    document.getElementById('prev').disabled = tab === 0;
+    document.getElementById('nextTab').innerHTML = tab < 2 ? 'Next <i class="fa-solid fa-arrow-right"></i>'
+      : entry.done ? '<i class="fa-solid fa-check"></i> Handed in · update' : 'Hand in <i class="fa-solid fa-paper-plane"></i>';
+  };
+  const paintContacts = () => app.querySelectorAll('.pick').forEach((b) => {
+    const on = entry.contacts.includes(b.dataset.l); b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on); });
+  paintTabs(); paintContacts();
+  if (entry.done) logStatus('<div class="toast"><i class="fa-solid fa-check"></i> Handed in. You can still edit until the trainer closes.</div>');
+
+  let timerId = null;
+  let chain = Promise.resolve();
+  const push = (now = false) => {
+    clearTimeout(timerId);
+    const run = () => { const copy = { ...entry }; chain = chain.then(() => be.saveLog(code, copy))
+      .then(() => { if (!copy.done) logStatus('<p class="muted saved-note"><i class="fa-solid fa-cloud-arrow-up"></i> Saved</p>'); })
+      .catch(() => logStatus('<p class="error">Writing time is over: your last changes were not saved.</p>')); return chain; };
+    if (now) return run();
+    timerId = setTimeout(run, 700);
+  };
+  form.addEventListener('input', (e) => {
+    const k = e.target.dataset?.k; if (!k) return;
+    entry[k] = e.target.value;
+    push();
+  });
+  form.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab]');
+    if (t) { tab = Number(t.dataset.tab); paintTabs(); return; }
+    const pick = e.target.closest('.pick');
+    if (pick) {
+      const l = pick.dataset.l;
+      entry.contacts = [...new Set(entry.contacts.includes(l) ? entry.contacts.replace(l, '') : entry.contacts + l)].sort().join('');
+      paintContacts(); navigator.vibrate?.(15); push(); return;
+    }
+    if (e.target.closest('#prev')) { tab = Math.max(0, tab - 1); paintTabs(); scrollTo(0, 0); return; }
+    if (e.target.closest('#nextTab')) {
+      if (tab < 2) { tab += 1; paintTabs(); scrollTo(0, 0); return; }
+      entry.done = true; paintTabs();
+      push(true).then(() => logStatus('<div class="toast"><i class="fa-solid fa-check"></i> Handed in. You can still edit until the trainer closes.</div>'));
+      navigator.vibrate?.(30);
+    }
+  });
+}
+const logStatus = (html) => { const s = document.getElementById('status'); if (s) s.innerHTML = html; };
+
+function logReview(pill) {
+  const e = room.logs?.[be.uid];
+  const has = e && [...FIELDS.map((f) => f.key), 'contacts', 's1', 's2', 's3'].some((k) => (e[k] || '').trim());
+  app.innerHTML = `${pill}
+    <div class="center" style="margin:0"><div class="big-icon ${has ? 'good' : ''}"><i class="fa-solid fa-clipboard-check"></i></div>
+      <div class="kicker">Time's up · eyes on the main screen</div>
+      <h1>${has ? `Your log: ${scoreOf(e)} / ${MAX_SCORE}` : 'No log handed in'}</h1></div>
+    ${has ? checkChips(esc, checks(e), true) : ''}
+    <details class="case-box" open><summary><i class="fa-solid fa-star"></i> The model log</summary>
+      ${logTable(esc, MODEL, 'model phone')}
+      <h3>Who must be contacted now</h3>${contactList(esc, has ? e.contacts || '' : RIGHT_CONTACTS, has)}
+      <p class="muted">${esc(MODEL_NEXT)}</p>
+      <h3>Holding statement</h3><p class="statement">“${statementText(esc, MODEL)}”</p></details>${foot}`;
 }
 
 function confetti() {

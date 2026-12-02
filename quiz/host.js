@@ -1,9 +1,11 @@
 import { connect, DEMO, escapeHtml as esc } from './backend.js?v=__V__';
 import { QUESTIONS, MAX_POINTS, score, AFTER, isQuiz, answerKey } from './questions.js?v=__V__';
 import { SCENES } from './scenes.js?v=__V__';
-import { wordmark, avatar, TRAINERS, TRAINING, BOOTCAMP } from './brand.js?v=__V__';
+import { wordmark, avatar, TRAINING, BOOTCAMP } from './brand.js?v=__V__';
 import { createGame, board } from './host-game.js?v=__V__';
 import { GAME_TITLE, ROOMS, PHASES, ALL_STEPS, resultsOf } from './game.js?v=__V__';
+import { createLog } from './host-log.js?v=__V__';
+import { LOG_TITLE, CASE, WRITE_MINUTES, isEmpty } from './log.js?v=__V__';
 
 const QUESTION_SECONDS = 60;
 const AFTER_SECONDS = 30; // at the end of the session the questions are already known: 30 s each
@@ -13,7 +15,7 @@ const params = new URLSearchParams(location.search);
 const $ = (sel) => document.querySelector(sel);
 
 document.getElementById('demo').classList.toggle('hidden', !DEMO);
-$('#credits').innerHTML = `<i class="fa-solid fa-user-shield"></i> Trainers: ${esc(TRAINERS)} · University of Luxembourg<br>${esc(BOOTCAMP)}`;
+$('#credits').innerHTML = `<i class="fa-solid fa-user-shield"></i> ${esc(BOOTCAMP)}<br>University of Luxembourg`;
 const be = await connect();
 
 // ---------------------------------------------------------------- room
@@ -52,10 +54,12 @@ const setState = (s) => be.setState(code, s);
 const isAfter = () => room.mode === AFTER;
 const kq = (Q) => answerKey(Q, room.mode);   // q1 at the start, q1-after at the end
 const seconds = () => (isAfter() ? AFTER_SECONDS : QUESTION_SECONDS);
-// answer keys of an activity: used to restart it without touching the other activities
-const keysOf = (mode) => (mode === 'game' ? ALL_STEPS.map((x) => x.key) : QUESTIONS.map((Q) => answerKey(Q, mode)));
-const hasAnswers = (mode) => keysOf(mode).some((k) => room.answers?.[k]);
-const ACTIVITY = { quiz: 'quiz (start)', [AFTER]: 'quiz (end)', game: 'game' };
+// data of an activity (paths in the room): used to restart it without touching the other activities
+const keysOf = (mode) => (mode === 'log' ? ['logs']
+  : (mode === 'game' ? ALL_STEPS.map((x) => x.key) : QUESTIONS.map((Q) => answerKey(Q, mode))).map((k) => `answers/${k}`));
+const hasAnswers = (mode) => (mode === 'log' ? Object.values(room.logs || {}).some((e) => !isEmpty(e))
+  : keysOf(mode).some((p) => room.answers?.[p.slice('answers/'.length)]));
+const ACTIVITY = { quiz: 'quiz (start)', [AFTER]: 'quiz (end)', game: 'game "Put out the fire"', log: 'game "Write the log"' };
 async function clearIfPlayed() {
   if (!hasAnswers(room.mode)) return true;
   if (!confirm(`This ${ACTIVITY[room.mode]} was already played in this room.\n\nStart again? Its previous answers will be deleted (the other activities are kept).`)) return false;
@@ -66,6 +70,7 @@ async function clearIfPlayed() {
 const actions = {
   pickQuiz: () => be.setMode(code, 'quiz'),
   pickGame: () => be.setMode(code, 'game'),
+  pickLog: () => be.setMode(code, 'log'),
   pickAfter: () => be.setMode(code, AFTER),
   menu: () => be.setMode(code, null),
   start: async () => { if (await clearIfPlayed()) setState({ phase: 'question', q: 0, qKey: kq(QUESTIONS[0]), startedAt: Date.now() }); },
@@ -80,7 +85,7 @@ const actions = {
   copy: async () => { await navigator.clipboard.writeText(joinUrl); flash('#copy', '<i class="fa-solid fa-check"></i> Link copied'); },
   csv: downloadCsv,
   remove: async () => {
-    if (!confirm('Delete ALL the data of this room (quiz at the start, game and quiz at the end)? Download the CSV files first if you need them.')) return;
+    if (!confirm('Delete ALL the data of this room (quiz at the start, both games and quiz at the end)? Download the CSV files first if you need them.')) return;
     await be.deleteRoom(code);
   },
   restart: async () => {
@@ -89,7 +94,7 @@ const actions = {
   },
   resetAll: async () => {
     if (!room || room.hostUid !== be.uid) return;
-    if (!confirm(`Reset room ${code}?\n\nEVERYTHING is deleted: the answers of the quiz at the start, the game and the quiz at the end, and the list of participants. Download the CSV files first if you need them.\n\nA new room opens with a NEW room code and QR code: participants must scan again.`)) return;
+    if (!confirm(`Reset room ${code}?\n\nEVERYTHING is deleted: the answers of the quiz at the start, both games and the quiz at the end, and the list of participants. Download the CSV files first if you need them.\n\nA new room opens with a NEW room code and QR code: participants must scan again.`)) return;
     resetting = true;
     await be.deleteRoom(code);
     actions.newQuiz();
@@ -100,6 +105,10 @@ const game = createGame({ be, code, $, esc, setActions, actions, RESTART: ['rest
   grow: () => grow(), getRoom: () => room, players: () => players() });
 const beginGame = actions.gBegin;
 actions.gBegin = async () => { if (await clearIfPlayed()) beginGame(); };
+const logGame = createLog({ be, code, $, esc, setActions, actions, RESTART: ['restart', '<i class="fa-solid fa-rotate-left"></i> Restart', 'danger'],
+  grow: () => grow(), getRoom: () => room, players: () => players() });
+const briefLog = actions.lBrief;
+actions.lBrief = async () => { if (await clearIfPlayed()) briefLog(); };
 
 const RESTART = ['restart', '<i class="fa-solid fa-rotate-left"></i> Restart', 'danger'];
 function setActions(list) {
@@ -119,10 +128,12 @@ const grow = () => requestAnimationFrame(() => requestAnimationFrame(() =>
 function build() {
   clearInterval(timer);
   game.stop();
+  logGame.stop();
   const { phase } = room.state;
   if (!room.mode) buildMenu();
   else if (phase === 'lobby') buildLobby();
   else if (room.mode === 'game') game.build();
+  else if (room.mode === 'log') logGame.build();
   else if (phase === 'question') buildQuestion();
   else if (phase === 'closed') buildResults();
   else buildSummary();
@@ -132,6 +143,7 @@ function update() {
   const { phase } = room.state;
   if (!room.mode) { $('#count').textContent = players().length; return; }
   if (room.mode === 'game' && phase !== 'lobby') return game.update();
+  if (room.mode === 'log' && phase !== 'lobby') return logGame.update();
   if (phase === 'lobby') {
     const list = players();
     $('#count').textContent = list.length;
@@ -140,7 +152,7 @@ function update() {
       if (box.querySelector(`[data-uid="${CSS.escape(uid)}"]`)) continue;
       box.insertAdjacentHTML('beforeend', `<span class="player-chip" data-uid="${esc(uid)}">${avatar(uid)}${esc(p.nick)}</span>`);
     }
-    const startBtn = $('#start') || $('#gBegin'); if (startBtn) startBtn.disabled = list.length === 0;
+    const startBtn = $('#start') || $('#gBegin') || $('#lBrief'); if (startBtn) startBtn.disabled = list.length === 0;
   } else if (phase === 'question') {
     const answered = Object.keys(answersFor(room.state.qKey));
     $('#answered').textContent = answered.length;
@@ -165,21 +177,28 @@ function buildMenu() {
     <section class="menu">
       <button class="menu-card quiz" data-act="pickQuiz">
         <span class="mc-icon"><i class="fa-solid fa-circle-question"></i></span>
-        <span class="kicker">Challenge 2 · minutes 5–10 · start</span>
+        <span class="kicker">Challenge 2 · minutes 3–8 · start</span>
         <h2>Quiz: what would you do?</h2>
-        <span class="muted">${QUESTIONS.length} real-life incidents · about 1 minute each · what the group already knows</span>
+        <span class="muted">${QUESTIONS.length} real-life incidents · one per learning outcome · what the group already knows</span>
         ${done('quiz')}<span class="go">Open the quiz <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card game" data-act="pickGame">
         <span class="mc-icon"><i class="fa-solid fa-fire"></i></span>
-        <span class="kicker">Challenge 3 · minutes 26–41</span>
-        <h2>Game: ${GAME_TITLE}</h2>
-        <span class="muted">${ROOMS.length} rooms of our NGO · ${PHASES.length} phases each · one fire for the team, points for everyone</span>
-        ${done('game')}<span class="go">Open the game <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="kicker">Game 1 · Challenge 3 · minutes 23–35</span>
+        <h2>${GAME_TITLE}: the 5 steps</h2>
+        <span class="muted">${ROOMS.length} incidents · vote on ${PHASES.length} decisions each: Stop, Tell, Secure, Log, Escalate</span>
+        ${done('game')}<span class="go">Open game 1 <i class="fa-solid fa-arrow-right"></i></span>
+      </button>
+      <button class="menu-card log" data-act="pickLog">
+        <span class="mc-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+        <span class="kicker">Game 2 · Challenge 4 · minutes 35–47</span>
+        <h2>${LOG_TITLE}: ${esc(CASE.title.toLowerCase())}</h2>
+        <span class="muted">Read the case · write one log row · pick the contacts · draft the holding statement · ${WRITE_MINUTES} min in pairs</span>
+        ${done('log')}<span class="go">Open game 2 <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card after" data-act="pickAfter">
         <span class="mc-icon"><i class="fa-solid fa-chart-line"></i></span>
-        <span class="kicker">Challenge 2 · minutes 53–56 · end</span>
+        <span class="kicker">Challenge 2 · minutes 52–57 · end</span>
         <h2>Quiz again: what have we learned?</h2>
         <span class="muted">The same ${QUESTIONS.length} questions · 30 s each · before / after comparison for the group and for each person</span>
         ${done(AFTER)}<span class="go">Open the final quiz <i class="fa-solid fa-arrow-right"></i></span>
@@ -191,6 +210,7 @@ function buildMenu() {
 $('#main').addEventListener('click', (e) => { const b = e.target.closest('.menu-card[data-act]'); if (b) actions[b.dataset.act]?.(); });
 
 function buildLobby() {
+  if (room.mode === 'log') return buildLogLobby();
   const isGame = room.mode === 'game';
   const qr = qrcode(0, 'M');
   qr.addData(joinUrl); qr.make();
@@ -218,6 +238,34 @@ function buildLobby() {
     </section>`;
   setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['copy', '<i class="fa-solid fa-link"></i> Copy link for the chat', 'ghost'],
     isGame ? ['gBegin', 'Start the game <i class="fa-solid fa-fire-extinguisher"></i>', 'alert'] : ['start', `${isAfter() ? 'Start the final quiz' : 'Start the quiz'} <i class="fa-solid fa-arrow-right"></i>`, 'alert']]);
+}
+
+function buildLogLobby() {
+  const qr = qrcode(0, 'M');
+  qr.addData(joinUrl); qr.make();
+  $('#main').innerHTML = `
+    <section class="lobby">
+      <div class="qr-wrap"><div class="qr">${qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div></div>
+      <div class="join">
+        <div class="kicker"><i class="fa-solid fa-clipboard-list"></i>Game 2 · ${esc(LOG_TITLE)}</div>
+        <h1>Write the <span>incident log</span></h1>
+        <div class="rules">
+          <span><i class="fa-solid fa-book-open"></i> Read a <b>real-life case</b></span>
+          <span><i class="fa-solid fa-pen"></i> Write <b>one log row</b></span>
+          <span><i class="fa-solid fa-phone-volume"></i> Pick <b>who to call</b></span></div>
+        <div class="steps">
+          <span class="step"><b>1</b> Work in pairs: one phone per pair</span>
+          <span class="step"><b>2</b> Already joined? You're in. New? Scan the QR code</span>
+        </div>
+        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter</span><span class="code">${code}</span></div>
+        <div class="crew">
+          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">responders ready · ${WRITE_MINUTES} minutes of writing · then we review the entries together, anonymously</span></div>
+          <div class="players" id="players"></div>
+        </div>
+      </div>
+    </section>`;
+  setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['copy', '<i class="fa-solid fa-link"></i> Copy link for the chat', 'ghost'],
+    ['lBrief', 'Show the case <i class="fa-solid fa-arrow-right"></i>', 'alert']]);
 }
 
 const optionTiles = (Q) => Object.entries(Q.options).map(([l, t]) =>

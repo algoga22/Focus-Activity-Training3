@@ -17,6 +17,48 @@
               ".validate": "newData.hasChildren(['choice', 'at']) && newData.child('choice').isString() && newData.child('choice').val().matches(/^[A-D]{1,4}$/)"
             }
           }
+        },
+        "logs": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/players/' + $uid).exists() && root.child('rooms/' + $code + '/mode').val() === 'log' && root.child('rooms/' + $code + '/state/phase').val() === 'write'",
+            ".validate": "newData.hasChildren(['at'])",
+            "when": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "what": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "affected": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "actions": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "s1": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "s2": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "s3": {
+              ".validate": "newData.isString() && newData.val().length <= 1200"
+            },
+            "contacts": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-H]{0,8}$/)"
+            },
+            "done": {
+              ".validate": "newData.isBoolean()"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     }

@@ -1,198 +1,185 @@
-// Challenge 3 – "Put out the fire". Single source for the rooms, the phases, the answer key and the fire rules.
-// Concept: 03-serious-game/concept/game-concept.pdf. Icons: Font Awesome 6 (free, solid) names.
+// Challenge 3 – "Put out the fire": the voting game to learn the 5 first-hour steps. Single source for the rooms,
+// the phases, the answer key and the fire rules. Icons: Font Awesome 6 (free, solid) names.
 //
-// The NGO has 4 rooms = 4 rounds, one real incident in each. A round = the 4 steps of the rule
-// (Stop & disconnect, Report, Write down), each phase is one question with 3 options:
-// one right move (water) and two trap cards (petrol) = the classic mistakes / quiz misconceptions.
-// One fire per room for the whole team; each player also collects points.
+// The NGO has 3 rooms = 3 rounds, one real incident in each (the DLH scenarios: a malicious attachment that turns into
+// ransomware, a lost laptop, an email account taken over after a fake login page). A round = the 5 steps
+// STOP – TELL – SECURE – LOG – ESCALATE; each phase is one vote with 3 options: one right move (water) and two trap
+// cards (petrol) = the classic mistakes / quiz misconceptions. One fire per room for the whole team; each player
+// also collects points. No phone? Teams can vote with A/B/C cards and the trainer reads the majority aloud.
 
 export const GAME_TITLE = 'Put out the fire';
 
-export const QUESTION_SECONDS = 25; // per phase
-export const REVEAL_SECONDS = 9;    // the result stays on screen, then the next phase starts by itself
-export const GROW = 1.6;            // % of fire per second while the team is answering
-export const WATER = 40;            // % removed when everybody gives the right answer
-export const PETROL = 30;           // % added when everybody picks a trap card
+export const QUESTION_SECONDS = 30; // per phase (one decision)
+export const REVEAL_SECONDS = 10;   // the result stays on screen, then the next phase starts by itself
+export const GROW = 1.4;            // % of fire per second while the team is answering
+export const WATER = 36;            // % removed when everybody gives the right answer
+export const PETROL = 28;           // % added when everybody picks a trap card
 export const START_FIRE = 20;       // % at the start of a room
 export const SPREAD_FIRE = 45;      // % at the start of a room when the previous one burnt down
 export const SAVED_BELOW = 50;      // a room that ends under this level is saved, otherwise damaged
 
+// The 5 first-hour steps. quiz = the question of the diagnostic quiz on the same objective (debrief: quiz → game)
 export const PHASES = [
-  { name: 'Is it a fire?', lo: 'LO1 Recognise', icon: 'magnifying-glass' },
-  { name: 'Cut the fire', lo: 'LO2 First steps', icon: 'plug-circle-xmark' },
-  { name: 'Call the firefighters', lo: 'LO3 Report', icon: 'phone-volume' },
-  { name: 'Fire report', lo: 'LO4 Write down', icon: 'clipboard-list' },
+  { name: 'Stop', lo: 'LO2 Stop', icon: 'hand', quiz: 'q2' },
+  { name: 'Tell', lo: 'LO2 Tell', icon: 'phone-volume', quiz: 'q3' },
+  { name: 'Secure', lo: 'LO2 Secure', icon: 'key', quiz: 'q3' },
+  { name: 'Log', lo: 'LO4 Log', icon: 'clipboard-list', quiz: 'q5' },
+  { name: 'Escalate', lo: 'LO3 Escalate', icon: 'building-shield', quiz: 'q4' },
 ];
-export const TRAPS_LO = { lo: 'LO5 Avoid mistakes', icon: 'gas-pump' };
+export const TRAPS_LO = { lo: 'All the steps', icon: 'gas-pump' };
 
 // Each step: text, options {A,B,C} with a text, an icon and (for trap cards) the name of the mistake, good, why.
 export const ROOMS = [
   {
-    key: 'phones', name: 'Work phones', icon: 'mobile-screen-button',
-    incident: "Ana can't find the NGO's work phone after the bus ride. It has the WhatsApp groups with the beneficiaries.",
+    key: 'office', name: 'The malicious attachment', icon: 'laptop',
+    incident: 'Friday, 16:10. A volunteer opens "Grant_Audit_Urgent.zip" from the "Ministry of Family Affairs". A black window flashes, then file names start ending in ".locked".',
     steps: [
       {
-        text: 'Is this an incident?',
+        text: 'STOP. Files keep locking, and a note asks for €800 in Bitcoin. What do you do first?',
         options: {
-          A: { t: "No: it's just a phone, the NGO can buy a new one", icon: 'cart-shopping', trap: 'Just a lost object' },
-          B: { t: "Yes: the beneficiaries' contacts may be at risk", icon: 'fire' },
-          C: { t: 'Not yet: wait a few days, it may turn up', icon: 'hourglass-half', trap: 'Wait and see' },
+          A: { t: 'Unplug the cable and turn off the Wi-Fi, leave the laptop on', icon: 'plug-circle-xmark' },
+          B: { t: 'Restart the laptop: that stops most viruses', icon: 'power-off', trap: 'Restart and see' },
+          C: { t: 'Pay the €800 before more files are locked', icon: 'money-bill-wave', trap: 'Pay the ransom' },
         },
-        good: 'B', why: 'A lost device is an incident: what matters is the data on it, not the price of the phone.',
+        good: 'A', why: 'Cut the network so it cannot spread to the shared drive, but leave the laptop on: restarting erases the clues IT and CIRCL need.',
       },
       {
-        text: 'The phone is gone. What do you do in the first minute?',
+        text: 'TELL. The Director and IT must know. How?',
         options: {
-          A: { t: 'Buy a new SIM card and carry on as normal', icon: 'sim-card', trap: 'Carry on as normal' },
-          B: { t: 'Keep calling the phone until someone answers', icon: 'phone', trap: 'Wait and see' },
-          C: { t: 'Nothing to unplug: go straight to reporting it', icon: 'forward-fast' },
+          A: { t: 'Wait a few minutes to see if it calms down', icon: 'hourglass-half', trap: 'Wait and see' },
+          B: { t: 'Call the Director and IT on your mobile phone', icon: 'mobile-screen-button' },
+          C: { t: 'Send them an email from this laptop', icon: 'envelope', trap: 'Use the infected device' },
         },
-        good: 'C', why: 'Lost phone or laptop: there is nothing to disconnect. Report at once, so IT can lock it from a distance.',
+        good: 'B', why: 'Phone or SMS, now. The infected laptop and its mailbox may be watched by the attacker.',
       },
       {
-        text: 'Friday, 18:00. The coordinator does not answer. Who do you call?',
+        text: 'SECURE. The laptop is signed in to the NGO\'s Microsoft 365 account. What now?',
         options: {
-          A: { t: 'Nobody: tell the coordinator on Monday', icon: 'calendar-days', trap: 'Wait until Monday' },
-          B: { t: 'The backup contact person, now', icon: 'phone-volume' },
-          C: { t: 'Post in the volunteers\' group: "Has anyone seen it?"', icon: 'bullhorn', trap: 'Tell everyone' },
+          A: { t: 'Change the password on this laptop, quickly', icon: 'keyboard', trap: 'Reset on the infected device' },
+          B: { t: 'Delete the locked files to stop the damage', icon: 'trash-can', trap: 'Delete the evidence' },
+          C: { t: 'From a clean device: new password, MFA on, IT signs out all sessions', icon: 'key' },
         },
-        good: 'B', why: 'Incidents do not wait for office hours: that is what the backup contact is for.',
+        good: 'C', why: 'Never type a new password on an infected computer. Use a clean device, turn on MFA and close every open session.',
       },
       {
-        text: 'What goes in the note?',
+        text: 'LOG. The Director asks for a written record. Which entry do you write?',
         options: {
-          A: { t: 'When and where it was last seen, and what was on it', icon: 'pen-to-square' },
-          B: { t: 'Nothing: the IT person will find out', icon: 'user-gear', trap: 'Leave it to IT' },
-          C: { t: 'Only your name and your department', icon: 'id-badge', trap: 'Too vague' },
+          A: { t: '"Volunteer clicked again, as usual. Their password is Spring2024."', icon: 'user-xmark', trap: 'Blame and passwords' },
+          B: { t: '"16:10 opened Grant_Audit_Urgent.zip · 16:12 files .locked · 16:13 Wi-Fi off, laptop on · 16:15 called Director" + photo', icon: 'clipboard-list' },
+          C: { t: '"Probably a foreign hacker group, maybe Russian."', icon: 'user-secret', trap: 'Guesses' },
         },
-        good: 'A', why: 'When, where and what was on it: this tells IT what to lock and who to warn.',
+        good: 'B', why: 'Exact times, facts and what you did, with a photo of the screen. Never passwords, blame or guesses.',
+      },
+      {
+        text: 'ESCALATE. The locked folder held files on 250 beneficiaries. What does management do?',
+        options: {
+          A: { t: 'Call CIRCL, assess the CNPD notice (72 h) and name one spokesperson', icon: 'building-shield' },
+          B: { t: 'Nothing: small NGOs are exempt from the GDPR rules', icon: 'eye-slash', trap: 'Hide it' },
+          C: { t: 'Post on Facebook: "We were hacked by criminals"', icon: 'bullhorn', trap: 'Speak before the facts' },
+        },
+        good: 'A', why: 'CIRCL helps for free with the technical side; personal data at risk means the CNPD within 72 hours. One voice speaks for the NGO.',
       },
     ],
   },
   {
-    key: 'social', name: 'Social media', icon: 'thumbs-up',
-    incident: "The NGO's Facebook page has posted an ad for cheap sunglasses. Nobody in the team wrote it.",
+    key: 'device', name: 'The lost laptop', icon: 'bus',
+    incident: 'Thursday, 18:40. A volunteer realises they left the NGO laptop on the tram. It holds the list of 300 donors, and the disk is not encrypted.',
     steps: [
       {
-        text: 'Is this an incident?',
+        text: 'STOP. The volunteer calls you, panicking. What is the first move?',
         options: {
-          A: { t: 'No: Facebook does that sometimes, ignore it', icon: 'face-meh', trap: 'Say nothing' },
-          B: { t: 'No: just delete the post and move on', icon: 'trash-can', trap: 'Delete the evidence' },
-          C: { t: 'Yes: someone else is using the account', icon: 'user-secret' },
+          A: { t: 'Buy a new laptop quietly, so nobody needs to know', icon: 'cart-shopping', trap: 'Hide it' },
+          B: { t: 'Search every tram on the line for the rest of the evening', icon: 'magnifying-glass', trap: 'Wait and see' },
+          C: { t: 'Pause, note when and where it was last seen, and act now', icon: 'hand' },
         },
-        good: 'C', why: 'An account doing things you did not do is a classic sign of a hacked account.',
+        good: 'C', why: 'There is nothing to unplug: stopping here means not hiding it and not losing hours. Note the facts and move on to Tell.',
       },
       {
-        text: 'You manage the page. What do you do first?',
+        text: 'TELL. It is 18:50 and your manager does not answer. Who do you call?',
         options: {
-          A: { t: "Stop: don't click the links and don't delete the posts", icon: 'hand' },
-          B: { t: 'Click the link in the post to see where it goes', icon: 'arrow-pointer', trap: 'Click to check' },
-          C: { t: 'Delete the posts so that nobody sees them', icon: 'trash-can', trap: 'Delete the evidence' },
+          A: { t: 'The backup contact on the cheat sheet, now', icon: 'phone-volume' },
+          B: { t: 'Nobody until Monday morning', icon: 'calendar-days', trap: 'Wait until Monday' },
+          C: { t: 'Post in the volunteers\' WhatsApp group: "Has anyone seen it?"', icon: 'comments', trap: 'Tell everyone' },
         },
-        good: 'A', why: 'Stop: hands off. The posts are clues, and the link may be dangerous.',
+        good: 'A', why: 'Incidents do not wait for office hours: that is what the backup contact is for.',
       },
       {
-        text: 'Who do you tell?',
+        text: 'SECURE. What should happen to the laptop and the accounts on it?',
         options: {
-          A: { t: "Nobody: you'll fix it quietly yourself", icon: 'user-ninja', trap: 'Say nothing' },
-          B: { t: 'Your contact person, right now', icon: 'phone-volume' },
-          C: { t: 'Your friends, to ask what they would do', icon: 'comments', trap: 'Tell everyone' },
+          A: { t: 'Nothing: the laptop has a login password', icon: 'lock', trap: 'A password is enough' },
+          B: { t: 'IT remote-locks or wipes it; passwords are changed from another device', icon: 'key' },
+          C: { t: 'Wait for the finder to bring it back', icon: 'hourglass-half', trap: 'Wait and see' },
         },
-        good: 'B', why: 'Report it straight away to the person on your cheat sheet, not to friends.',
+        good: 'B', why: 'Without encryption, the files can be read even without the login password. Lock it remotely and change the passwords saved on it.',
       },
       {
-        text: 'Which note helps the most?',
+        text: 'LOG. Which entry goes in the incident log?',
         options: {
-          A: { t: 'A note that just says "Facebook problem"', icon: 'note-sticky', trap: 'Too vague' },
-          B: { t: 'No note: the posts are on Facebook anyway', icon: 'user-gear', trap: 'Leave it to IT' },
-          C: { t: 'Screenshots of the posts, with the date and time', icon: 'camera' },
+          A: { t: '"Laptop lost. Marie is so careless with NGO things."', icon: 'user-xmark', trap: 'Blame' },
+          B: { t: 'Nothing: it was just bad luck', icon: 'eye-slash', trap: 'No record' },
+          C: { t: '"18:40 laptop #3 left on tram 16, donor list on it · 18:55 called backup contact · 19:10 IT remote lock asked"', icon: 'clipboard-list' },
         },
-        good: 'C', why: 'Screenshots with date and time: the posts may disappear, your evidence stays.',
+        good: 'C', why: 'When, where, what was on it and who did what: it tells IT what to lock and management what to report.',
+      },
+      {
+        text: 'ESCALATE. The laptop is still missing the next morning. What does management do?',
+        options: {
+          A: { t: 'Wait 30 days in case it turns up', icon: 'calendar-xmark', trap: 'Miss the 72 h' },
+          B: { t: 'Report the loss to the police and assess the CNPD notice within 72 h', icon: 'building-shield' },
+          C: { t: 'Tell only the shop that sold the laptop', icon: 'store', trap: 'Wrong contact' },
+        },
+        good: 'B', why: 'Unencrypted personal data out of the NGO\'s hands: the 72-hour CNPD clock is running. A police report helps too.',
       },
     ],
   },
   {
-    key: 'data', name: 'Beneficiary data', icon: 'address-book',
-    incident: 'You emailed the list of volunteers\' home addresses to the wrong "Marc".',
+    key: 'mail', name: 'The hijacked mailbox', icon: 'envelopes-bulk',
+    incident: 'Tuesday, 09:10. Yesterday you signed in on a "Microsoft 365" page from an email saying "Your mailbox is full". Now colleagues receive emails from you that you never wrote.',
     steps: [
       {
-        text: 'Is this an incident?',
+        text: 'STOP. What do you do first?',
         options: {
-          A: { t: 'Yes: personal data reached the wrong person', icon: 'fire' },
-          B: { t: 'No: it was a mistake, not a hacker', icon: 'user-secret', trap: 'Only hackers count' },
-          C: { t: 'No: Marc seems nice, he will ignore it', icon: 'face-smile', trap: 'Say nothing' },
+          A: { t: 'Delete the strange sent emails so nobody sees them', icon: 'trash-can', trap: 'Delete the evidence' },
+          B: { t: 'Stop: don\'t click anything else, keep the emails as they are', icon: 'hand' },
+          C: { t: 'Click the "mailbox full" link again to check it', icon: 'arrow-pointer', trap: 'Click to check' },
         },
-        good: 'A', why: 'A mistake counts too: personal data of volunteers is now with the wrong person.',
+        good: 'B', why: 'Hands off: the sent emails and the fake link are evidence, and the link may be dangerous.',
       },
       {
-        text: 'What do you do in the first minute?',
+        text: 'TELL. How do you warn people?',
         options: {
-          A: { t: 'Delete the email from your Sent folder', icon: 'trash-can', trap: 'Delete the evidence' },
-          B: { t: "Stop: don't send anything else, keep the email", icon: 'hand' },
-          C: { t: 'Forward it to the whole team to warn them', icon: 'share-from-square', trap: 'Tell everyone' },
+          A: { t: 'Email everyone from your account: "ignore my emails"', icon: 'envelopes-bulk', trap: 'Use the hacked account' },
+          B: { t: 'Say nothing, it\'s embarrassing', icon: 'face-flushed', trap: 'Hide it' },
+          C: { t: 'Call your manager and IT by phone', icon: 'phone-volume' },
         },
-        good: 'B', why: 'Stop and keep everything: the sent email shows exactly what left the NGO.',
+        good: 'C', why: 'The attacker controls that mailbox: they would read your warning, or answer it. Use the phone.',
       },
       {
-        text: 'Who do you call?',
+        text: 'SECURE. What do you do with the account?',
         options: {
-          A: { t: 'Nobody: it is too embarrassing', icon: 'face-flushed', trap: 'Hide it' },
-          B: { t: 'Wait until Monday, then tell your coordinator', icon: 'calendar-days', trap: 'Wait until Monday' },
-          C: { t: 'Your contact person now: they can ask Marc to delete it', icon: 'phone-volume' },
+          A: { t: 'From your phone: new password, MFA on, sign out all sessions', icon: 'key' },
+          B: { t: 'Keep the same password and add a "1" at the end', icon: 'keyboard', trap: 'Weak fix' },
+          C: { t: 'Leave it: they only sent a few emails', icon: 'face-meh', trap: 'Wait and see' },
         },
-        good: 'C', why: 'The sooner you report, the sooner someone can contain the leak. Nobody gets blamed.',
+        good: 'A', why: 'A strong new password, MFA and closing every session lock the attacker out. IT also checks for forwarding rules.',
       },
       {
-        text: 'What do you write down?',
+        text: 'LOG. Which entry do you write?',
         options: {
-          A: { t: 'Who got it, when, and what was in the list', icon: 'pen-to-square' },
-          B: { t: 'Nothing, so that there is no trace', icon: 'eye-slash', trap: 'Hide it' },
-          C: { t: 'Only "there was an email problem"', icon: 'note-sticky', trap: 'Too vague' },
+          A: { t: '"My old password was Claire1975, it\'s changed now."', icon: 'key', trap: 'Password in the log' },
+          B: { t: '"Mon 16:30 signed in on fake M365 page · Tue 09:10 colleague reported odd email · 09:15 called IT · 09:25 password reset from phone, MFA on"', icon: 'clipboard-list' },
+          C: { t: '"IT can see everything in the system, no need to write."', icon: 'user-gear', trap: 'Leave it to IT' },
         },
-        good: 'A', why: 'Who, when and what: the NGO may have to inform the people on the list.',
-      },
-    ],
-  },
-  {
-    key: 'office', name: 'Office computers', icon: 'laptop',
-    incident: 'The office computer is very slow, and the file names now end in ".locked".',
-    steps: [
-      {
-        text: 'Is this an incident?',
-        options: {
-          A: { t: 'No: computers get slow, just wait', icon: 'hourglass-half', trap: 'Wait and see' },
-          B: { t: 'Yes: these are signs of ransomware', icon: 'fire' },
-          C: { t: 'Restart it and see if it is fixed', icon: 'rotate-right', trap: 'Restart and see' },
-        },
-        good: 'B', why: 'Files you cannot open and strange file names are signs of ransomware.',
+        good: 'B', why: 'The log tells the story with times: when the password was typed, when it was spotted, what was done. Never the password itself.',
       },
       {
-        text: 'Now a message fills the screen: "Pay €500". What do you do first?',
+        text: 'ESCALATE. The attacker could read emails with members\' home addresses. What does management do?',
         options: {
-          A: { t: 'Pay quickly, before it gets worse', icon: 'money-bill-wave', trap: 'Pay the ransom' },
-          B: { t: 'Switch the computer off and on again', icon: 'power-off', trap: 'Restart and see' },
-          C: { t: 'Unplug the cable, turn off the Wi-Fi, leave it on', icon: 'plug-circle-xmark' },
+          A: { t: 'Email all members from the hacked account to explain', icon: 'envelopes-bulk', trap: 'Use the hacked account' },
+          B: { t: 'Tell the software vendor within 6 months', icon: 'store', trap: 'Wrong contact' },
+          C: { t: 'Call CIRCL for help and assess the CNPD notice within 72 h', icon: 'building-shield' },
         },
-        good: 'C', why: 'Disconnect so it cannot spread, but leave the computer on: restarting can erase clues.',
-      },
-      {
-        hacker: { from: 'Anna (management)', text: "Hi, it's Anna. Pay now and don't tell anyone. I'll sort it out." },
-        text: 'A message pops up on your phone. What do you do?',
-        options: {
-          A: { t: 'Do what Anna says: she is the boss', icon: 'money-bill-wave', trap: 'Pay the ransom' },
-          B: { t: 'Keep it secret, as she asked', icon: 'user-secret', trap: 'Hide it' },
-          C: { t: 'Report it to your contact person, with this message', icon: 'phone-volume' },
-        },
-        good: 'C', why: 'Pressure, secrecy and "pay now" are warning signs. Report it: the message is a clue too.',
-      },
-      {
-        text: 'What do you write down?',
-        options: {
-          A: { t: 'Nothing: the IT person will find out', icon: 'user-gear', trap: 'Leave it to IT' },
-          B: { t: 'The time, what the screen says, what you did, a photo', icon: 'camera' },
-          C: { t: 'Close the ransom note first, then write', icon: 'trash-can', trap: 'Delete the evidence' },
-        },
-        good: 'B', why: 'Time, what you saw, what you did and a photo of the screen: all IT needs to act fast.',
+        good: 'C', why: 'Members\' personal data was exposed: CIRCL for the technical side, the CNPD within 72 hours if there is a risk to people.',
       },
     ],
   },
