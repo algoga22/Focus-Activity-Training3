@@ -7,7 +7,7 @@ import { GAME_TITLE, ROOMS, PHASES, ALL_STEPS, resultsOf } from './game.js?v=__V
 import { createLog } from './host-log.js?v=__V__';
 import { LOG_TITLE, CASE, WRITE_MINUTES, isEmpty } from './log.js?v=__V__';
 
-const QUESTION_SECONDS = 60;
+const QUESTION_SECONDS = 45; // joint plan: max 45 s per question, the 5 questions fit in 5 minutes
 const AFTER_SECONDS = 30; // at the end of the session the questions are already known: 30 s each
 const HURRY_SECONDS = 10;
 const WEAK_BELOW = 0.6; // questions with fewer fully correct answers are flagged for the trainer
@@ -230,7 +230,7 @@ function buildLobby() {
         </div>
         <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter</span><span class="code">${code}</span></div>
         <div class="crew">
-          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${isGame ? `firefighters ready · ${ROOMS.length} rooms · ${PHASES.length} phases each · already joined for the quiz? You're in` : isAfter() ? `responders ready · the same ${QUESTIONS.length} questions · 30 seconds each · then we compare with the start` : 'responders ready · 5 incidents · about 1 minute each · not an exam'}</span></div>
+          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${isGame ? `firefighters ready · ${ROOMS.length} incidents · ${PHASES.length} steps each · already joined for the quiz? You're in` : isAfter() ? `responders ready · the same ${QUESTIONS.length} questions · 30 seconds each · then we compare with the start` : 'responders ready · 5 incidents · 45 seconds each · not an exam'}</span></div>
           <div class="players" id="players"></div>
         </div>
       </div>

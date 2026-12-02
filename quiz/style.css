@@ -56,7 +56,9 @@ button { font: inherit; cursor: pointer; border: 0; color: inherit; }
 .avatar.xl { width: 5.5em; height: 5.5em; font-size: 1.1em; } .avatar.xl i { font-size: 2.2em; }
 
 /* Option colours (A B C D) – each option also has a letter and an icon, so colour is never the only cue */
-.opt-A { --c: var(--purple); } .opt-B { --c: var(--alert); } .opt-C { --c: var(--good); } .opt-D { --c: var(--blue); }
+/* Same colours as the paper A/B/C/D cards of the joint plan: A red, B blue, C yellow, D green */
+.opt-A { --c: #E5484D; } .opt-B { --c: #3D8BFD; } .opt-C { --c: #F2B01E; } .opt-D { --c: #2FB36E; }
+.option.opt-C, .choice.opt-C { color: #1B2236; } .option.opt-C .letter, .choice.opt-C .letter { background: rgba(0, 0, 0, .14); color: #1B2236; }
 .letter { flex: none; width: 1.9em; height: 1.9em; border-radius: 10px; display: grid; place-items: center; font-family: var(--head); font-weight: 800; background: rgba(0, 0, 0, .18); color: #fff; }
 
 .progress { display: flex; gap: .4em; margin-top: .5em; }
@@ -465,3 +467,6 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .review-model .log-text, .review-focus .log-text { font-size: .74em; padding: .45em .6em; }
 .review-model .model-grid, .review-focus .model-grid { margin-top: .7em; gap: 1em; }
 .review-model .card, .review-focus .card { padding: .8em 1.1em; font-size: .9em; }
+.g-summary .lo-row { padding: .05em 0; font-size: .88em; }
+.g-summary .card { padding: .9em 1.2em; }
+.g-summary .podium li { padding-top: .3em; padding-bottom: .3em; }

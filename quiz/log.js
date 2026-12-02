@@ -107,7 +107,7 @@ export function checks(e = {}) {
     { key: 'password', label: 'No password', detail: 'never write passwords', ok: !PASSWORD.test(all + ' ' + statement), flag: true },
     { key: 'guess', label: 'No guesses or blame', detail: 'facts only', ok: !GUESS.test(all + ' ' + statement), flag: true },
     { key: 'contacts', label: 'Right contacts', detail: `${right} / ${RIGHT_CONTACTS.length}${traps.length ? ` · ${traps.length} trap${traps.length > 1 ? 's' : ''}` : ''}`, ok: right === RIGHT_CONTACTS.length && !traps.length },
-    { key: 'statement', label: 'Holding statement', detail: 'helper named + update time', ok: !!(e.s1 || '').trim() && /circl|it|bank|police|provider|special|expert|support|authorit/i.test(e.s2 || '') && /\d|monday|tuesday|wednesday|thursday|friday|tomorrow|today/i.test(e.s3 || '') },
+    { key: 'statement', label: 'Holding statement', detail: 'helper named + update time', ok: !!(e.s1 || '').trim() && /circl|\bit\b|bank|police|provider|special|expert|support|authorit|cnpd|technician/i.test(e.s2 || '') && /\d|monday|tuesday|wednesday|thursday|friday|tomorrow|today/i.test(e.s3 || '') },
   ];
 }
 export const scoreOf = (e) => checks(e).filter((c) => c.ok).length;
