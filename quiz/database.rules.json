@@ -49,6 +49,9 @@
             "contacts": {
               ".validate": "newData.isString() && newData.val().matches(/^[A-H]{0,8}$/)"
             },
+            "self": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{0,8}$/)"
+            },
             "done": {
               ".validate": "newData.isBoolean()"
             },

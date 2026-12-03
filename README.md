@@ -48,7 +48,7 @@ We built it ourselves for this training (static site on GitHub Pages + Firebase 
 
 *Screenshots in demo mode, with test players.*
 
-**Also in the app:** join once with a QR code or a 4-digit room code and stay connected across the three activities · live answer counter and timer · explanation after each answer · CSV export of every activity (evidence of learning) · **Restart** one activity, **Reset room** (new room code, everything deleted) or **Delete data** at the end · only nicknames are stored, on EU servers.
+**Also in the app:** join once with a QR code or a 4-digit PIN and stay connected across the three activities · live answer counter and timer · explanation after each answer · CSV export of every activity (evidence of learning) · **Restart** one activity, **Reset room** (new PIN, everything deleted) or **Delete data** at the end · only nicknames are stored, on EU servers.
 
 Details, set-up and data model: [`quiz/README.md`](quiz/README.md).
 

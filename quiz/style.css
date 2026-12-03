@@ -470,3 +470,20 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .g-summary .lo-row { padding: .05em 0; font-size: .88em; }
 .g-summary .card { padding: .9em 1.2em; }
 .g-summary .podium li { padding-top: .3em; padding-bottom: .3em; }
+
+/* game 2 in two parts: facts revealed one by one, paper sheet, self-check */
+.tabs.two { grid-template-columns: repeat(2, 1fr); }
+.timeline li.new { animation: fact-in .7s ease-out; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(61, 139, 253, .18); }
+@keyframes fact-in { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+.timeline li.more { background: transparent; border-style: dashed; color: var(--muted); }
+.task-list li { transition: opacity .2s; }
+.side .task-list li:not(.now) { display: none; }
+.task-list li.now > b { background: var(--alert); }
+.brief-box { display: flex; flex-direction: column; gap: 1em; }
+.sheet-hint { display: grid; grid-template-columns: 2em 1fr; gap: .8em; align-items: start; }
+.sheet-hint > i { font-size: 1.6em; color: var(--blue); }
+.sheet-hint.phone { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: .95rem; }
+.sheet-hint.phone > i { font-size: 1.4rem; }
+.statement.small { font-size: .9em; color: var(--text); }
+.entry .contact-list { font-size: .85em; }
+.self-pick .pick span { text-align: left; }

@@ -1,12 +1,15 @@
 // Trainer screen of game 2 "Write the log" (Challenge 4). host.js handles the room, the menu and the lobby;
-// this module shows the case, runs the writing time and the review: anonymous entries with automatic checks,
-// the model log and the class results.
-import { CASE, FIELDS, CONTACTS, RIGHT_CONTACTS, STATEMENT, MODEL, MODEL_NEXT, WRITE_MINUTES, checks, scoreOf, MAX_SCORE, isEmpty } from './log.js?v=__V__';
+// this module shows the case and runs the three steps of the writing time (state.phase 'write', state.step
+// 'plan' | 'log' | 'check'), then the review: anonymous entries with their checks, the model log and the class results.
+// Part 2 reveals one fact every REVEAL_SECONDS: the host writes state.shown, the phones follow it.
+import { CASE, FIELDS, CONTACTS, RIGHT_CONTACTS, STATEMENT, MODEL, MODEL_NEXT, PLAN_MINUTES, LOG_MINUTES, START_EVENTS, REVEAL_SECONDS, checks, scoreOf, MAX_SCORE, isEmpty } from './log.js?v=__V__';
 import { avatar } from './brand.js?v=__V__';
 
 // ---------------------------------------------------------------- shared pieces (also used by the phone page)
-export const caseTimeline = (esc, cls = '') => `<ol class="timeline ${cls}">${CASE.events.map((e) =>
-  `<li class="${e.noise ? 'noise' : ''}"><span class="tl-time">${esc(e.t)}</span><i class="fa-solid fa-${e.icon} tl-icon"></i><span>${esc(e.text)}</span></li>`).join('')}</ol>`;
+/** The case as a timeline: the first `n` facts (all by default); with `more`, a line saying more facts are coming. */
+export const caseTimeline = (esc, cls = '', n = CASE.events.length, more = false) => `<ol class="timeline ${cls}">${CASE.events.slice(0, n).map((e, i) =>
+  `<li class="${e.noise ? 'noise' : ''} ${i >= START_EVENTS && i === n - 1 ? 'new' : ''}"><span class="tl-time">${esc(e.t)}</span><i class="fa-solid fa-${e.icon} tl-icon"></i><span>${esc(e.text)}</span></li>`).join('')}${
+  more && n < CASE.events.length ? `<li class="more"><span class="tl-time">…</span><i class="fa-solid fa-hourglass-half fa-fade tl-icon"></i><span>More facts arrive soon (${CASE.events.length - n} to go)</span></li>` : ''}</ol>`;
 
 export const statementText = (esc, e) => STATEMENT.map((part) => (typeof part === 'string' ? esc(part)
   : `<b class="blank ${(e?.[part.key] || '').trim() ? '' : 'empty'}">${esc((e?.[part.key] || '').trim() || part.ph)}</b>`)).join('');
@@ -39,7 +42,10 @@ export function createLog(ctx) {
 
   Object.assign(actions, {
     lBrief: () => be.setState(code, { phase: 'brief', q: 0, qKey: '' }),
-    lWrite: () => be.setState(code, { phase: 'write', q: 0, qKey: '', startedAt: Date.now() }),
+    lWrite: () => be.setState(code, { phase: 'write', step: 'plan', q: 0, qKey: '', shown: START_EVENTS, startedAt: Date.now() }),
+    lLog: () => be.setState(code, { ...state(), step: 'log', shown: START_EVENTS, startedAt: Date.now(), revealFrom: Date.now() }),
+    lReveal: () => reveal(true),
+    lCheck: () => be.setState(code, { ...state(), step: 'check', shown: CASE.events.length }),
     lClose: () => be.setState(code, { ...state(), phase: 'review' }),
     lEntries: () => { view = 'entries'; focus = null; build(); },
     lModel: () => { view = 'model'; focus = null; build(); },
@@ -57,45 +63,97 @@ export function createLog(ctx) {
       <span class="pill"><i class="fa-solid fa-clipboard-list"></i> LO4 Log · LO3 Escalate</span></div>`;
   }
 
-  const taskList = `<ol class="task-list">
-      <li><b>1</b><span><b>Write the log row</b><br><span class="muted">Date & time · logged by · what happened & evidence · affected systems, data & people · actions & who was called</span></span></li>
-      <li><b>2</b><span><b>Who must be contacted now?</b><br><span class="muted">Tick every right contact, avoid the traps</span></span></li>
-      <li><b>3</b><span><b>Holding statement</b><br><span class="muted">Fill in the three blanks for the donors</span></span></li></ol>`;
+  const taskList = (now) => `<ol class="task-list">
+      <li class="${now === 'plan' ? 'now' : ''}"><b>1</b><span><b>Part 1 · ${PLAN_MINUTES} min · on the phone</b><br><span class="muted">Who must be contacted now? · fill in the holding statement</span></span></li>
+      <li class="${now === 'log' ? 'now' : ''}"><b>2</b><span><b>Part 2 · ${LOG_MINUTES} min · on the paper sheet</b><br><span class="muted">New facts arrive one by one: decide what to log in Part B (date & time · logged by · what happened & evidence · affected · actions & who was called)</span></span></li>
+      <li class="${now === 'check' ? 'now' : ''}"><b>3</b><span><b>Check · on the phone</b><br><span class="muted">Compare your sheet with the model log and tick what it has</span></span></li></ol>`;
 
   function buildBrief() {
     $('#main').innerHTML = `
       ${head(`Game 2 · ${esc(CASE.ngo)} · ${esc(CASE.day)}`)}
       <section class="case-layout">
-        <div><p class="case-role">${esc(CASE.role)}</p>${caseTimeline(esc)}</div>
-        <aside class="card task-card"><h3><i class="fa-solid fa-mobile-screen-button"></i> On your phone · ${WRITE_MINUTES} minutes · in pairs</h3>${taskList}
+        <div class="brief-box card">
+          <p class="case-role" style="font-size:1.1em">You are the <b>admin volunteer</b> of ${esc(CASE.ngo)}. Something is wrong with the Treasurer's mailbox.</p>
+          <div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>Take the printed take-home sheet</b><br><span class="muted">Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.</span></div></div>
+          <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>Work in pairs</b><br><span class="muted">One phone and one sheet per pair is enough.</span></div></div>
+        </div>
+        <aside class="card task-card"><h3><i class="fa-solid fa-list-ol"></i> ${PLAN_MINUTES + LOG_MINUTES} minutes in 3 steps</h3>${taskList()}
           <p class="muted"><i class="fa-solid fa-triangle-exclamation"></i> Facts and exact times only. Never passwords, guesses or blame.</p></aside>
       </section>`;
-    setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['lWrite', `Start writing (${WRITE_MINUTES} min) <i class="fa-solid fa-pen"></i>`, 'alert']]);
+    setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['lWrite', `Start part 1 (${PLAN_MINUTES} min) <i class="fa-solid fa-phone-volume"></i>`, 'alert']]);
+  }
+
+  function counters(label) {
+    return `<div class="write-count"><div><span class="count" id="done">0</span><span class="muted"> ${label}</span></div>
+      <div><span class="muted"><span id="joined">0</span> joined</span></div></div>
+      <div class="answered-avatars" id="writers"></div>`;
   }
 
   function buildWrite() {
+    const st = state();
+    const step = st.step || 'plan';
+    if (step === 'check') return buildCheck();
+    const plan = step === 'plan';
+    const minutes = plan ? PLAN_MINUTES : LOG_MINUTES;
     $('#main').innerHTML = `
-      ${head(`Game 2 · writing · ${esc(CASE.day)}`)}
+      ${head(`Game 2 · ${plan ? `part 1 · who to call & holding statement` : 'part 2 · log the facts on your paper sheet'} · ${esc(CASE.day)}`)}
       <section class="case-layout">
-        <div><p class="case-role">${esc(CASE.role)}</p>${caseTimeline(esc, 'compact')}</div>
+        <div><p class="case-role">${esc(CASE.role)}</p><div id="tl">${caseTimeline(esc, plan ? '' : 'compact', st.shown || START_EVENTS, true)}</div></div>
         <aside class="side">
-          <div class="clock" id="clock">${WRITE_MINUTES}:00</div>
-          <div class="write-count"><div><span class="count" id="done">0</span><span class="muted"> handed in</span></div>
-            <div><span class="count small" id="writing">0</span><span class="muted"> writing · <span id="joined">0</span> joined</span></div></div>
-          <div class="answered-avatars" id="writers"></div>
-          ${taskList}
+          <div class="clock" id="clock">${minutes}:00</div>
+          ${counters('pairs answered')}
+          ${taskList(step)}
+          ${plan ? '' : '<p class="muted" id="nextFact"></p>'}
         </aside>
       </section>`;
-    setActions([RESTART, ['lClose', 'Close and review <i class="fa-solid fa-lock"></i>', 'alert']]);
+    setActions(plan ? [RESTART, ['lLog', `Part 2: log the facts (${LOG_MINUTES} min) <i class="fa-solid fa-arrow-right"></i>`, 'alert']]
+      : [RESTART, ['lReveal', '<i class="fa-solid fa-forward"></i> Next fact now', 'ghost'], ['lCheck', 'Check the sheets <i class="fa-solid fa-list-check"></i>', 'alert']]);
     const tick = () => {
-      const left = WRITE_MINUTES * 60 - Math.floor((Date.now() - state().startedAt) / 1000);
+      const s = state();
+      const left = minutes * 60 - Math.floor((Date.now() - s.startedAt) / 1000);
       const c = $('#clock'); if (!c) return;
       const a = Math.abs(left);
       c.textContent = `${left < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
       c.classList.toggle('hurry', left <= 60);
       c.classList.toggle('over', left < 0);
+      if (!plan) reveal(false);
     };
     tick(); loop = setInterval(tick, 500);
+    update();
+  }
+
+  /** Part 2: show the next fact when its time has come (or now, if `now`). */
+  function reveal(now) {
+    const s = state();
+    if (s?.phase !== 'write' || s.step !== 'log') return;
+    const shown = s.shown || START_EVENTS;
+    const total = CASE.events.length;
+    const due = START_EVENTS + Math.floor((Date.now() - (s.revealFrom || s.startedAt)) / (REVEAL_SECONDS * 1000));
+    const hint = $('#nextFact');
+    if (hint) {
+      const wait = REVEAL_SECONDS - Math.floor(((Date.now() - (s.revealFrom || s.startedAt)) / 1000) % REVEAL_SECONDS);
+      hint.innerHTML = shown < total ? `<i class="fa-solid fa-hourglass-half"></i> Next fact in ${wait} s` : '<i class="fa-solid fa-check"></i> All the facts are on the screen';
+    }
+    if (shown >= total) return;
+    if (now) {
+      // the next fact now, and the following ones REVEAL_SECONDS after it
+      be.setState(code, { ...s, shown: shown + 1, revealFrom: Date.now() - (shown + 1 - START_EVENTS) * REVEAL_SECONDS * 1000 });
+    } else if (due > shown) be.setState(code, { ...s, shown: Math.min(total, due) });
+  }
+
+  function buildCheck() {
+    $('#main').innerHTML = `
+      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-list-check"></i>Game 2 · check your sheet · tick on your phone what your log row has</div>
+        <h1 class="case-title">A model log entry</h1></div>
+        <span class="pill"><i class="fa-solid fa-clipboard-list"></i> ${esc(CASE.title)}</span></div>
+      <section class="review-model">
+        ${logTable(esc, MODEL, 'model')}
+        <div class="model-grid">
+          <div class="card"><h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--alert)"></i> Not in the log</h3>
+            <p class="muted" style="margin:0">Tom's WhatsApp at 09:25: "probably Claire's fault" is a guess and blame, and the password must never be written down. Only facts and exact times.</p></div>
+          <div class="card">${counters('pairs handed in')}</div>
+        </div></section>`;
+    setActions([RESTART, ['lClose', 'Close and see the results <i class="fa-solid fa-lock"></i>', 'alert']]);
     update();
   }
 
@@ -103,7 +161,8 @@ export function createLog(ctx) {
     const list = checks(x.e);
     return `<button class="entry card" data-entry="${i}">
       <div class="entry-head"><b>Entry ${i + 1}</b><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
-      ${FIELDS.filter((f) => f.key !== 'by').map((f) => `<div class="entry-field"><i class="fa-solid fa-${f.icon}"></i><span>${esc(x.e[f.key] || '–')}</span></div>`).join('')}
+      ${contactList(esc, x.e.contacts || '')}
+      <p class="statement small">“${statementText(esc, x.e)}”</p>
       ${checkChips(esc, list)}</button>`;
   }
 
@@ -133,7 +192,7 @@ export function createLog(ctx) {
         <div style="display:flex;flex-direction:column;gap:1.2em">
           <div class="card" style="display:flex;align-items:center;gap:1.2em">
             <div class="gauge" style="--p:${avg / MAX_SCORE}"><div><b>${avg.toFixed(1)}</b><small>/ ${MAX_SCORE}</small></div></div>
-            <div><h3>Average log</h3><div class="muted">${n} entr${n === 1 ? 'y' : 'ies'}</div></div></div>
+            <div><h3>Average score</h3><div class="muted">${n} entr${n === 1 ? 'y' : 'ies'}</div></div></div>
           <div class="card"><h3 style="margin-bottom:.3em"><i class="fa-solid fa-phone-slash" style="color:var(--alert)"></i> Contacts forgotten</h3>
             ${missed.map(([name, k]) => `<div class="trap-row"><span>${esc(name)}</span><div class="bar"><i class="fill" data-w="${(k / tmax) * 100}"></i></div><b>${k}</b></div>`).join('')}
             <h3 style="margin:.6em 0 .3em"><i class="fa-solid fa-gas-pump" style="color:var(--alert)"></i> Trap contacts ticked</h3>
@@ -143,11 +202,11 @@ export function createLog(ctx) {
       const x = list[focus];
       body = `<section class="review-focus">
         <div class="entry-head big"><h2>Entry ${focus + 1}</h2><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
-        ${logTable(esc, x.e)}
         <div class="model-grid">
           <div class="card"><h3>Contacts ticked</h3>${contactList(esc, x.e.contacts || '')}</div>
           <div class="card"><h3>Holding statement</h3><p class="statement">“${statementText(esc, x.e)}”</p></div>
         </div>
+        <h3 style="margin:.2em 0 0">Their paper log row: self-check</h3>
         ${checkChips(esc, checks(x.e), true)}</section>`;
     } else {
       body = list.length ? `<section class="entries">${list.map(entryCard).join('')}</section>`
@@ -169,14 +228,19 @@ export function createLog(ctx) {
   }
 
   function update() {
-    if (state()?.phase !== 'write' || !$('#done')) return;
+    const s = state();
+    if (s?.phase !== 'write' || !$('#done')) return;
+    if (s.step === 'log' && $('#tl') && $('#tl').dataset.n !== String(s.shown)) {
+      $('#tl').dataset.n = s.shown;
+      $('#tl').innerHTML = caseTimeline(esc, 'compact', s.shown, true);
+    }
     const logs = getRoom().logs || {};
     const list = players();
+    const check = s.step === 'check';
+    const counted = ([uid]) => (check ? logs[uid]?.done : !isEmpty(logs[uid]));
     $('#joined').textContent = list.length;
-    $('#done').textContent = list.filter(([uid]) => logs[uid]?.done).length;
-    $('#writing').textContent = list.filter(([uid]) => !isEmpty(logs[uid]) && !logs[uid]?.done).length;
-    $('#writers').innerHTML = list.filter(([uid]) => !isEmpty(logs[uid]))
-      .map(([uid]) => avatar(uid, logs[uid].done ? 'done' : '')).join('');
+    $('#done').textContent = list.filter(counted).length;
+    $('#writers').innerHTML = list.filter(counted).map(([uid]) => avatar(uid, 'done')).join('');
   }
 
   function build() {
@@ -188,7 +252,7 @@ export function createLog(ctx) {
   function downloadCsv() {
     const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
     const list = entries();
-    const keys = [...FIELDS.map((f) => f.key), 'contacts', 's1', 's2', 's3'];
+    const keys = ['contacts', 's1', 's2', 's3', 'self'];
     const cks = checks({}).map((c) => c.key);
     const head = ['entry', 'nickname', ...keys, ...cks.map((k) => `check_${k}`), 'score'];
     const lines = list.map((x, i) => [i + 1, q(x.nick), ...keys.map((k) => q(x.e[k])), ...checks(x.e).map((c) => (c.ok ? 1 : 0)), scoreOf(x.e)].join(','));

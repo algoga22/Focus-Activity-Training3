@@ -28,7 +28,7 @@ history.replaceState(null, '', `?room=${code}${params.has('demo') ? '&demo' : ''
 const joinUrl = new URL(`./?room=${code}${params.has('demo') ? '&demo' : ''}`, location.href).href;
 const shortUrl = new URL('./', location.href).href.replace(/^https?:\/\//, '');
 $('#topbar').innerHTML = `${wordmark()}<div class="right"><span class="pill purple"><i class="fa-solid fa-shield-halved"></i> ${esc(TRAINING)}</span>
-  <span class="pill"><i class="fa-solid fa-hashtag"></i> Room ${code}</span>
+  <span class="pill"><i class="fa-solid fa-hashtag"></i> PIN ${code}</span>
   <button class="pill reset-room" id="resetRoom" title="Delete all answers and participants and go back to the menu"><i class="fa-solid fa-arrows-rotate"></i> Reset room</button></div>`;
 $('#resetRoom').addEventListener('click', () => actions.resetAll());
 
@@ -94,7 +94,7 @@ const actions = {
   },
   resetAll: async () => {
     if (!room || room.hostUid !== be.uid) return;
-    if (!confirm(`Reset room ${code}?\n\nEVERYTHING is deleted: the answers of the quiz at the start, both games and the quiz at the end, and the list of participants. Download the CSV files first if you need them.\n\nA new room opens with a NEW room code and QR code: participants must scan again.`)) return;
+    if (!confirm(`Reset the room (PIN ${code})?\n\nEVERYTHING is deleted: the answers of the quiz at the start, both games and the quiz at the end, and the list of participants. Download the CSV files first if you need them.\n\nA new room opens with a NEW PIN and QR code: participants must scan again.`)) return;
     resetting = true;
     await be.deleteRoom(code);
     actions.newQuiz();
@@ -173,7 +173,7 @@ function buildMenu() {
   const n = players().length;
   const done = (mode) => (hasAnswers(mode) ? '<span class="done-chip"><i class="fa-solid fa-circle-check"></i> Played: results kept</span>' : '');
   $('#main').innerHTML = `
-    <div><div class="kicker"><i class="fa-solid fa-table-cells-large"></i>Room ${code} · <span id="count">${n}</span> connected</div><h1>What do we play?</h1></div>
+    <div><div class="kicker"><i class="fa-solid fa-table-cells-large"></i>PIN ${code} · <span id="count">${n}</span> connected</div><h1>What do we play?</h1></div>
     <section class="menu">
       <button class="menu-card quiz" data-act="pickQuiz">
         <span class="mc-icon"><i class="fa-solid fa-circle-question"></i></span>
@@ -193,7 +193,7 @@ function buildMenu() {
         <span class="mc-icon"><i class="fa-solid fa-clipboard-list"></i></span>
         <span class="kicker">Game 2 · Challenge 4 · minutes 35–47</span>
         <h2>${LOG_TITLE}: ${esc(CASE.title.toLowerCase())}</h2>
-        <span class="muted">Read the case · write one log row · pick the contacts · draft the holding statement · ${WRITE_MINUTES} min in pairs</span>
+        <span class="muted">Pick the contacts and draft the holding statement · log the facts on the paper sheet as they arrive · ${WRITE_MINUTES} min in pairs</span>
         ${done('log')}<span class="go">Open game 2 <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card after" data-act="pickAfter">
@@ -228,7 +228,7 @@ function buildLobby() {
           <span class="step"><b>1</b> Scan the QR code with your phone camera</span>
           <span class="step"><b>2</b> Pick a nickname or a cyber name</span>
         </div>
-        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter</span><span class="code">${code}</span></div>
+        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter the PIN</span><span class="code">${code}</span></div>
         <div class="crew">
           <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${isGame ? `firefighters ready · ${ROOMS.length} incidents · ${PHASES.length} steps each · already joined for the quiz? You're in` : isAfter() ? `responders ready · the same ${QUESTIONS.length} questions · 30 seconds each · then we compare with the start` : 'responders ready · 5 incidents · 45 seconds each · not an exam'}</span></div>
           <div class="players" id="players"></div>
@@ -250,22 +250,22 @@ function buildLogLobby() {
         <div class="kicker"><i class="fa-solid fa-clipboard-list"></i>Game 2 · ${esc(LOG_TITLE)}</div>
         <h1>Write the <span>incident log</span></h1>
         <div class="rules">
-          <span><i class="fa-solid fa-book-open"></i> Read a <b>real-life case</b></span>
-          <span><i class="fa-solid fa-pen"></i> Write <b>one log row</b></span>
-          <span><i class="fa-solid fa-phone-volume"></i> Pick <b>who to call</b></span></div>
+          <span><i class="fa-solid fa-phone-volume"></i> Pick <b>who to call</b> and draft the <b>holding statement</b></span>
+          <span><i class="fa-solid fa-file-pen"></i> Log the facts <b>on the paper sheet</b> as they arrive</span>
+          <span><i class="fa-solid fa-list-check"></i> <b>Check</b> your sheet against the model</span></div>
         <div class="steps">
           <span class="step"><b>1</b> Work in pairs: one phone per pair</span>
           <span class="step"><b>2</b> Already joined? You're in. New? Scan the QR code</span>
         </div>
-        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter</span><span class="code">${code}</span></div>
+        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter the PIN</span><span class="code">${code}</span></div>
         <div class="crew">
-          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">responders ready · ${WRITE_MINUTES} minutes of writing · then we review the entries together, anonymously</span></div>
+          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">responders ready · ${WRITE_MINUTES} minutes in pairs · take the printed take-home sheet · then we review together, anonymously</span></div>
           <div class="players" id="players"></div>
         </div>
       </div>
     </section>`;
   setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['copy', '<i class="fa-solid fa-link"></i> Copy link for the chat', 'ghost'],
-    ['lBrief', 'Show the case <i class="fa-solid fa-arrow-right"></i>', 'alert']]);
+    ['lBrief', 'How it works <i class="fa-solid fa-arrow-right"></i>', 'alert']]);
 }
 
 const optionTiles = (Q) => Object.entries(Q.options).map(([l, t]) =>
@@ -437,11 +437,11 @@ function downloadCsv() {
 
 function renderDeleted() {
   clearInterval(timer);
-  $('#main').innerHTML = `<div><div class="kicker">Room ${code}</div><h1>The data of this room was deleted</h1></div>`;
+  $('#main').innerHTML = `<div><div class="kicker">PIN ${code}</div><h1>The data of this room was deleted</h1></div>`;
   setActions([['newQuiz', 'New room', 'alert']]);
 }
 function renderNotHost() {
-  $('#main').innerHTML = `<div><div class="kicker">Room ${code}</div><h1>This room was opened on another device</h1></div>`;
+  $('#main').innerHTML = `<div><div class="kicker">PIN ${code}</div><h1>This room was opened on another device</h1></div>`;
   setActions([['newQuiz', 'Open a new room', 'alert']]);
 }
 

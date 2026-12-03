@@ -36,16 +36,17 @@ Content and rules: [`game.js`](game.js). Trainer screen: [`host-game.js`](host-g
 
 Content, checks and model answer: [`log.js`](log.js). Trainer screen: [`host-log.js`](host-log.js).
 
-1. **Show the case** (*The compromised treasurer email*, ASBL Solidarité): a timeline of what happened this morning. The Treasurer typed her password on a fake Microsoft 365 page; her mailbox asked for €4,200 to a new IBAN with the list of 180 donors attached; the transfer was made; you called her, Tom and the Director. The last line is a distractor on purpose: a colleague blames the Treasurer and gives her password.
-2. **Start writing (8 min):** in pairs, on one phone, three tabs:
-   1. **Log row**, the same 5 columns as Part B of the handout: date & time, logged by, what happened & evidence, affected systems, data & people, actions taken & who was called.
-   2. **Who to call now:** 5 right contacts (IT / M365 admin, bank fraud desk, police 113, CIRCL, CNPD within 72 h) and 3 trap cards.
-   3. **Holding statement:** the three blanks of the handout's template.
+In pairs, with **one phone and the printed take-home sheet** per pair (print it twice per person: one copy is filled in during the session, the other is taken home). The case is *The compromised treasurer email* (ASBL Solidarité): the Treasurer typed her password on a fake Microsoft 365 page; her mailbox asked for €4,200 to a new IBAN with the list of 180 donors attached; the transfer was made; you called her, Tom and the Director. The last fact is a distractor on purpose: a colleague blames the Treasurer and gives her password.
 
-   Everything is saved as they type; **Hand in** marks the entry as finished. The trainer screen shows the clock and who has handed in.
-3. **Close and review:** the entries appear on the main screen **anonymously** (Entry 1, 2, …), each with automatic checks: exact times, key facts (4 of 5), data and systems named, evidence kept, who was called and when, **no password**, **no guesses or blame**, right contacts, holding statement. Click an entry to show it big and discuss it. **Model log** shows a good answer, **Results** the share of entries that pass each check, the contacts forgotten and the trap contacts ticked. Each phone shows its own checks and the model log.
+1. **How it works:** the role, the sheet and the 3 steps (no facts yet).
+2. **Part 1 · 3 min · on the phone:** the screen shows the first 3 facts (the fake login page, the 08:50 email, the €4,200 transfer), which are enough to decide:
+   1. **Who to call now:** 5 right contacts (IT / M365 admin, bank fraud desk, police 113, CIRCL, CNPD within 72 h) and 3 trap cards.
+   2. **Holding statement:** the three blanks of the template on the take-home sheet.
+3. **Part 2 · 5 min · on the paper sheet:** the other 5 facts appear on the screen and on the phones **one by one, every 15 seconds** (**Next fact now** shows the next one at once). Each pair decides what goes in the log and writes one row in **Part B** of the sheet (date & time, logged by, what happened & evidence, affected systems, data & people, actions taken & who was called).
+4. **Check the sheets:** the model log on the main screen. On the phone, each pair ticks what its paper row really has (exact times, key facts, data and systems named, evidence kept, who was called and when, **no password**, **no guesses or blame**) and hands in.
+5. **Close and see the results:** the entries **anonymously** (Entry 1, 2, …) with their contacts, holding statement and the 9 checks (7 self-checks of the paper row + right contacts + holding statement, checked automatically). Click an entry to show it big and discuss it. **Model log** shows a good answer, **Results** the share of entries that pass each check, the contacts forgotten and the trap contacts ticked. Each phone shows its own checks and the model log.
 
-The checks are simple text rules (times like 09:18, key words), so they are a starting point for the discussion, not a grade.
+The 3 / 5 minutes and the 15 seconds are set at the top of [`log.js`](log.js) (`PLAN_MINUTES`, `LOG_MINUTES`, `REVEAL_SECONDS`).
 
 **Correct answers are not shown at the start**: the quiz is a diagnostic, the answers are covered during the session, and the same questions are asked again at the end. In the final quiz the trainer can reveal them on the main screen (*Show correct answer*).
 
@@ -77,7 +78,7 @@ The config values in `firebase-config.js` are public by design; the [rules](data
 - participants can only write their own nickname and their own answer, only for the open question;
 - in game 2, participants can only write their own log entry, only while the writing time is open.
 
-**The rules changed for game 2** (new `logs` part). After pulling this version, paste [`database.rules.json`](database.rules.json) again in **Realtime Database → Rules → Publish** (or `npx firebase-tools deploy --only database`). Without it, the phones cannot save their log entries (demo mode works without it).
+**The rules changed for game 2** (`logs` part, and the new `self` field for the self-check of the paper log). After pulling this version, paste [`database.rules.json`](database.rules.json) again in **Realtime Database → Rules → Publish** (or `npx firebase-tools deploy --only database`). Without it, the phones cannot save their log entries (demo mode works without it).
 
 ## On the day
 
@@ -90,7 +91,7 @@ The config values in `firebase-config.js` are public by design; the [rules](data
 
 **Restart** only deletes the answers of the activity you are in. Starting an activity that was already played asks for confirmation first.
 
-**Reset room** (top right, always visible) starts the whole room from zero: it deletes the room (the answers of all activities and the list of participants) and opens a new one with a **new room code and QR code**, so participants scan again. Useful to rehearse, or to reuse the room with a new group.
+**Reset room** (top right, always visible) starts the whole room from zero: it deletes the room (the answers of all activities and the list of participants) and opens a new one with a **new PIN and QR code**, so participants scan again. Useful to rehearse, or to reuse the room with a new group.
 
 **No internet at the venue?** Read the quiz and game 1 questions aloud (they are in [`questions.js`](questions.js) and [`game.js`](game.js)) and let people answer with A/B/C/D colour cards. Game 2 works on paper with Part B of the handout (the incident log) and the case printed from the trainer screen.
 
