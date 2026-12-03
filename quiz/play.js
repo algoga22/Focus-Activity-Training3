@@ -12,6 +12,9 @@ const app = document.getElementById('app');
 document.getElementById('demo').classList.toggle('hidden', !DEMO);
 
 const top = (right = '') => `<div class="top">${wordmark()}${right}</div>`;
+const deskSheet = `<a class="download-card" href="desk-sheet/" target="_blank" rel="noopener">
+  <i class="fa-solid fa-file-pdf"></i><span><b>The desk sheet</b><small>First-hour cyber reflex · emergency contacts · incident log · preview and download (PDF)</small></span>
+  <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
 const foot = `<div class="foot">${esc(BOOTCAMP)} · ${esc(TRAINING)}</div>`;
 
 let be;
@@ -92,7 +95,8 @@ function onRoom(r) {
       <div class="center">${avatar(be.uid, 'xl')}<div class="kicker">You're in</div>
         <h1>Hi ${esc(me.nick)}!</h1>
         <p class="muted">The trainer is choosing the next activity. Keep this page open: it changes by itself.</p>
-        <span class="pill"><i class="fa-solid fa-satellite-dish fa-beat-fade"></i> Waiting for the trainer…</span></div>${foot}`;
+        <span class="pill"><i class="fa-solid fa-satellite-dish fa-beat-fade"></i> Waiting for the trainer…</span></div>
+      ${deskSheet}${foot}`;
     return;
   }
   if (room.mode === 'game') return gameView(me);

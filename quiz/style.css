@@ -487,3 +487,12 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .statement.small { font-size: .9em; color: var(--text); }
 .entry .contact-list { font-size: .85em; }
 .self-pick .pick span { text-align: left; }
+
+/* phone menu: download the take-home desk sheet */
+.download-card { display: grid; grid-template-columns: 2.2rem 1fr 1.4rem; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px;
+  background: var(--panel); border: 2px solid var(--blue); color: var(--text); text-decoration: none; box-shadow: var(--shadow); }
+.download-card > i:first-child { font-size: 1.8rem; color: var(--alert); }
+.download-card > i:last-child { color: var(--blue); }
+.download-card b { display: block; font-size: 1rem; }
+.download-card small { color: var(--muted); font-size: .8rem; }
+.download-card:active { transform: scale(.98); }

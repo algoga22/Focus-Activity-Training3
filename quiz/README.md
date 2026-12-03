@@ -80,6 +80,10 @@ The config values in `firebase-config.js` are public by design; the [rules](data
 
 **The rules changed for game 2** (`logs` part, and the new `self` field for the self-check of the paper log). After pulling this version, paste [`database.rules.json`](database.rules.json) again in **Realtime Database → Rules → Publish** (or `npx firebase-tools deploy --only database`). Without it, the phones cannot save their log entries (demo mode works without it).
 
+## Take-home desk sheet
+
+Page with a preview and a download button: <https://algoga22.github.io/Focus-Activity-Training3/desk-sheet/> ([`desk-sheet/`](desk-sheet/index.html)). The phones link to it from the waiting screen (between activities). It is the *Luxembourg NGO Cyber Reflex Desk Sheet*, the same sheet that is printed for game 2: the PDF is in [`downloads/`](downloads/Luxembourg-NGO-Cyber-Reflex-Desk-Sheet.pdf) and the preview images are `desk-sheet/page-1.jpg` to `page-3.jpg`. To update it, replace the PDF (same name) and render its pages again as images.
+
 ## On the day
 
 1. Open `host.html` on the trainer laptop a few minutes before (it keeps the same room if you reload) and choose **Quiz** in the menu.
