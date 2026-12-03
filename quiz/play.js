@@ -15,7 +15,7 @@ const top = (right = '') => `<div class="top">${wordmark()}${right}</div>`;
 const deskSheet = `<a class="download-card" href="desk-sheet/" target="_blank" rel="noopener">
   <i class="fa-solid fa-file-pdf"></i><span><b>The desk sheet</b><small>First-hour cyber reflex · emergency contacts · incident log · preview and download (PDF)</small></span>
   <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
-const foot = `<div class="foot">${esc(BOOTCAMP)} · ${esc(TRAINING)}</div>`;
+const foot = `<div class="foot"><a class="foot-link" href="desk-sheet/" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> Desk sheet (PDF)</a><br>${esc(BOOTCAMP)} · ${esc(TRAINING)}</div>`;
 
 let be;
 try { be = await connect(); } catch (e) {
@@ -123,7 +123,7 @@ function finalScore() {
     <div class="big-icon good"><i class="fa-solid fa-chart-line"></i></div><div class="kicker">Before / after</div><h1>Your progress</h1>
     <div class="score-card">${playedStart ? `<div><b>${start}<span>/${MAX_POINTS}</span></b><small>start</small></div>` : ''}
       <div><b>${end}<span>/${MAX_POINTS}</span></b><small>end</small></div></div>
-    <p class="muted">${!playedStart ? 'You joined after the first quiz: thanks for taking part!' : end > start ? `+${end - start} points since the start. Well done, responder!` : end === start ? 'Same score as at the start. Check the cheat sheet!' : 'Look at the right answers on the main screen and keep the cheat sheet close.'}</p></div>${foot}`;
+    <p class="muted">${!playedStart ? 'You joined after the first quiz: thanks for taking part!' : end > start ? `+${end - start} points since the start. Well done, responder!` : end === start ? 'Same score as at the start. Check the cheat sheet!' : 'Look at the right answers on the main screen and keep the cheat sheet close.'}</p></div>${deskSheet}${foot}`;
 }
 
 function message(icon, title, text, cls = '') {
@@ -229,7 +229,7 @@ function gameView(me) {
       <div class="center"><div class="big-icon good"><i class="fa-solid fa-fire-extinguisher"></i></div><div class="kicker">Mission complete</div>
         <h1>${saved} of ${ROOMS.length} rooms saved</h1>
         <div class="score-card"><div><b>${myPoints()}</b><small>points</small></div><div><b>${rank}<span>/${of}</span></b><small>your rank</small></div></div>
-        <p class="muted">Remember the five steps: Stop, Tell, Secure, Log, Escalate. Thanks, firefighter!</p></div>${foot}`;
+        <p class="muted">Remember the five steps: Stop, Tell, Secure, Log, Escalate. Thanks, firefighter!</p></div>${deskSheet}${foot}`;
     confetti();
   }
 }
@@ -454,7 +454,7 @@ function logReview(pill) {
       ${logTable(esc, MODEL, 'model phone')}
       <h3>Who must be contacted now</h3>${contactList(esc, has ? e.contacts || '' : RIGHT_CONTACTS, has)}
       <p class="muted">${esc(MODEL_NEXT)}</p>
-      <h3>Holding statement</h3><p class="statement">“${statementText(esc, MODEL)}”</p></details>${foot}`;
+      <h3>Holding statement</h3><p class="statement">“${statementText(esc, MODEL)}”</p></details>${deskSheet}${foot}`;
 }
 
 function confetti() {

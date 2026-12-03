@@ -496,3 +496,4 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .download-card b { display: block; font-size: 1rem; }
 .download-card small { color: var(--muted); font-size: .8rem; }
 .download-card:active { transform: scale(.98); }
+.foot-link { display: inline-flex; align-items: center; gap: .35em; margin-bottom: 4px; color: var(--blue); font-weight: 700; font-size: .85rem; text-decoration: none; }
