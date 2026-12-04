@@ -150,4 +150,7 @@ export default {
   "Points": "Points",
   "Hide individual answers": "Masquer les réponses individuelles",
   "Individual answers": "Réponses individuelles",
+  "· {n} inactive player": "· {n} joueur inactif",
+  "· {n} inactive players": "· {n} joueurs inactifs",
+  "Did not vote in the last 2 steps: not counted until they vote again": "N’a pas voté aux 2 dernières étapes : pas compté jusqu’à son prochain vote",
 };

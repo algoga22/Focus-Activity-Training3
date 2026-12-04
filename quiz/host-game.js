@@ -8,6 +8,8 @@ import { avatar } from './brand.js?v=__V__';
 import { QUESTIONS, score } from './questions.js?v=__V__';
 import { t } from './i18n.js?v=__V__';
 
+const INACTIVE_AFTER = 2; // a player who did not vote in the last 2 steps is not counted (fire and early close)
+
 const HURRY_SECONDS = 7;
 
 // ---------------------------------------------------------------- shared pieces (also used by the phone page)
@@ -55,13 +57,24 @@ export function createGame(ctx) {
     return Promise.resolve(fn()).catch((e) => { sentFor = ''; console.error(e); });
   };
 
+  // Active players: those who voted in one of the previous INACTIVE_AFTER steps (or in this one). Someone who left the
+  // game stops counting: the vote can close early again and the water is shared among the people who play.
+  // They count again as soon as they vote. In the first steps of the game everybody counts.
+  function activeIds(r, s, ids) {
+    const i = ALL_STEPS.findIndex((x) => x.r === r && x.s === s);
+    if (i < INACTIVE_AFTER) return ids;
+    const voted = new Set(ALL_STEPS.slice(i - INACTIVE_AFTER, i + 1).flatMap((x) => Object.keys(answersFor(x.key))));
+    const active = new Set([...ids].filter((uid) => voted.has(uid)));
+    return active.size ? active : ids;
+  }
   function tally(r, s) {
     const st = stepOf(r, s);
     const ids = new Set(players().map(([uid]) => uid));
+    const active = activeIds(r, s, ids);
     const list = Object.entries(answersFor(qKeyOf(r, s))).filter(([uid]) => ids.has(uid)).map(([, a]) => a);
     const counts = Object.fromEntries(Object.keys(st.options).map((l) => [l, list.filter((a) => a.choice === l).length]));
     const good = list.filter((a) => kind(st, a.choice) === 'good').length;
-    return { counts, good, trap: list.length - good, answered: list.length, n: ids.size };
+    return { counts, good, trap: list.length - good, answered: list.length, n: active.size, inactive: ids.size - active.size };
   }
 
   // ---- transitions (only the trainer screen writes the state)
@@ -144,7 +157,7 @@ export function createGame(ctx) {
           ${fireMeter(s.fire, 'big live')}
           <div class="status-row">
             <div class="timer" id="timer"></div>
-            <div><span class="count" id="answered">0</span> <span class="muted">${t('/ {n} answered', { n: '<span id="joined">0</span>' })}</span></div>
+            <div><span class="count" id="answered">0</span> <span class="muted">${t('/ {n} answered', { n: '<span id="joined">0</span>' })}</span> <span class="muted" style="font-size:.8em" id="inactive" title="${t('Did not vote in the last 2 steps: not counted until they vote again')}"></span></div>
           </div>
           <div class="answered-avatars" id="answered-avatars"></div>
         </aside>
@@ -308,8 +321,10 @@ export function createGame(ctx) {
     update() {
       if (state().phase !== 'question') return;
       const s = state();
-      $('#answered').textContent = tally(s.round, s.step).answered;
-      $('#joined').textContent = players().length;
+      const tl = tally(s.round, s.step);
+      $('#answered').textContent = tl.answered;
+      $('#joined').textContent = tl.n;
+      $('#inactive').textContent = tl.inactive ? t(tl.inactive === 1 ? '· {n} inactive player' : '· {n} inactive players', { n: tl.inactive }) : '';
       const box = $('#answered-avatars');
       for (const uid of Object.keys(answersFor(s.qKey))) {
         if (!box.querySelector(`[data-uid="${CSS.escape(uid)}"]`)) box.insertAdjacentHTML('beforeend', avatar(uid).replace('class="avatar ', `data-uid="${esc(uid)}" class="avatar `));

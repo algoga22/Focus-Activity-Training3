@@ -29,6 +29,7 @@ Content and rules: [`game.js`](game.js). Trainer screen: [`host-game.js`](host-g
 - **One fire per room for the whole team** (the "NGO safety meter"). It grows 1.4 % per second while people vote. When the vote closes it goes down with the share of right answers (water, up to −36 %) and up with the share of trap cards (petrol, up to +28 %). A room that ends under 50 % is *saved*, otherwise *damaged*; at 100 % it *burns down* and the next room starts at 45 % instead of 20 % (*the fire spreads*).
 - **Points for everyone:** 100 for a right move + up to 50 for speed. Leaderboard after each room.
 - **Pace:** the trainer starts each room. The votes then run by themselves: 30 s to vote (or less, if everybody has voted), 10 s for the result with the explanation, then the next step. **Pause** stops the countdown, so you can comment. About 3 minutes per room.
+- **Someone stops playing?** A player who did not vote in the last 2 steps counts as *inactive*: the vote closes as soon as all active players have voted, and the water is shared among them (the trainer screen shows "· 1 inactive player"). They count again as soon as they vote. In the first 2 steps everybody counts.
 - **No phones?** Teams hold up A/B/C cards and one trainer reads the majority aloud (the phones are the main way: the fire reacts to every vote).
 - **Debrief:** rooms saved, right moves per step (with the quiz result at the start for the same objective), the most chosen trap cards, top 3, every player's answers and a CSV.
 
