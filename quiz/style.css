@@ -502,3 +502,4 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); padding: 2px; gap: 2px; flex: none; }
 .lang-switch button { font: inherit; font-weight: 700; font-size: .78em; letter-spacing: .04em; border: 0; border-radius: 999px; padding: .35em .7em; background: transparent; color: var(--muted); cursor: pointer; }
 .lang-switch button.on { background: var(--purple, #9F54F6); color: #fff; }
+.timeline .tl-time small { display: block; font-size: .72em; font-weight: 700; color: var(--muted); line-height: 1.1; }

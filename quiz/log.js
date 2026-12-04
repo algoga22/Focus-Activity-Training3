@@ -22,10 +22,10 @@ export const CASE = {
   title: 'The compromised treasurer email',
   ngo: 'ASBL Solidarité',
   day: 'Tuesday 14 October',
-  role: 'You are the admin volunteer of ASBL Solidarité. Here is what we know so far. More facts arrive as the morning goes on.',
+  role: 'Tuesday 14 October, in the morning. You are the admin volunteer of ASBL Solidarité. Here is what we know so far. More facts arrive as the morning goes on.',
   events: [
-    { t: 'Mon 16:30', icon: 'envelope-open-text', text: 'Claire, the Treasurer, got an email "Your mailbox is full" and signed in on a "Microsoft 365" page from its link.' },
-    { t: '08:50', icon: 'envelope', text: 'An email from Claire\'s NGO mailbox reaches Tom, the accounting volunteer: "Urgent: pay our event supplier €4,200 today, to this new IBAN. I\'m in meetings, don\'t call me." Attached: donors.xlsx, with the names, emails, home addresses and IBANs of our 180 monthly donors.' },
+    { t: 'Mon 13/10 16:30', icon: 'envelope-open-text', text: 'Claire, the Treasurer, got an email "Your mailbox is full" and signed in on a "Microsoft 365" page from its link.' },
+    { t: 'Tue 14/10 08:50', icon: 'envelope', text: 'An email from Claire\'s NGO mailbox reaches Tom, the accounting volunteer: "Urgent: pay our event supplier €4,200 today, to this new IBAN. I\'m in meetings, don\'t call me." Attached: donors.xlsx, with the names, emails, home addresses and IBANs of our 180 monthly donors.' },
     { t: '09:05', icon: 'money-bill-transfer', text: 'Tom makes the €4,200 transfer.' },
     { t: '09:15', icon: 'eye', text: 'Tom mentions it to you over coffee. Claire never asks for payments like this.' },
     { t: '09:18', icon: 'phone', text: 'You call Claire on her mobile. She never sent that email, and remembers the "Microsoft 365" page yesterday.' },
@@ -69,7 +69,7 @@ export const STATEMENT_KEYS = ['s1', 's2', 's3'];
 export const MODEL = {
   when: 'Tue 14/10 · email sent 08:50, noticed 09:15 · logged 09:30',
   by: 'Admin volunteer',
-  what: '08:50 email from the Treasurer\'s NGO mailbox to Tom: pay €4,200 to a new IBAN, with donors.xlsx (180 donors) attached. 09:05 Tom paid. 09:18 the Treasurer confirmed she did not send it; on Mon 16:30 she signed in on a fake "Microsoft 365" page. Evidence: the email is kept (not deleted), screenshots of the email and of the transfer receipt.',
+  what: '08:50 email from the Treasurer\'s NGO mailbox to Tom: pay €4,200 to a new IBAN, with donors.xlsx (180 donors) attached. 09:05 Tom paid. 09:18 the Treasurer confirmed she did not send it; on Mon 13/10 at 16:30 she signed in on a fake "Microsoft 365" page. Evidence: the email is kept (not deleted), screenshots of the email and of the transfer receipt.',
   affected: 'The Treasurer\'s Microsoft 365 mailbox. €4,200 sent to an unknown IBAN. donors.xlsx: names, emails, home addresses and IBANs of 180 donors.',
   actions: '09:18 called the Treasurer (mobile). 09:20 called Tom: no more payments, keep the email; screenshots taken. 09:22 called the Director, Marc (mobile).',
   contacts: RIGHT_CONTACTS,

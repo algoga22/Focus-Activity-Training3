@@ -8,8 +8,10 @@ import { t } from './i18n.js?v=__V__';
 
 // ---------------------------------------------------------------- shared pieces (also used by the phone page)
 /** The case as a timeline: the first `n` facts (all by default); with `more`, a line saying more facts are coming. */
+// "Mon 13/10 16:30" → the date on a small line above the time, so the time column stays narrow
+const tlTime = (esc, x) => { const m = /^(.*\S)\s+(\d\d:\d\d)$/.exec(x); return m ? `<small>${esc(m[1])}</small>${esc(m[2])}` : esc(x); };
 export const caseTimeline = (esc, cls = '', n = CASE.events.length, more = false) => `<ol class="timeline ${cls}">${CASE.events.slice(0, n).map((e, i) =>
-  `<li class="${e.noise ? 'noise' : ''} ${i >= START_EVENTS && i === n - 1 ? 'new' : ''}"><span class="tl-time">${esc(e.t)}</span><i class="fa-solid fa-${e.icon} tl-icon"></i><span>${esc(e.text)}</span></li>`).join('')}${
+  `<li class="${e.noise ? 'noise' : ''} ${i >= START_EVENTS && i === n - 1 ? 'new' : ''}"><span class="tl-time">${tlTime(esc, e.t)}</span><i class="fa-solid fa-${e.icon} tl-icon"></i><span>${esc(e.text)}</span></li>`).join('')}${
   more && n < CASE.events.length ? `<li class="more"><span class="tl-time">…</span><i class="fa-solid fa-hourglass-half fa-fade tl-icon"></i><span>${t('More facts arrive soon ({n} to go)', { n: CASE.events.length - n })}</span></li>` : ''}</ol>`;
 
 export const statementText = (esc, e) => STATEMENT.map((part) => (typeof part === 'string' ? esc(part)
@@ -79,7 +81,7 @@ export function createLog(ctx) {
       ${head(`${t('Game 2')} · ${esc(CASE.ngo)} · ${esc(CASE.day)}`)}
       <section class="case-layout">
         <div class="brief-box card">
-          <p class="case-role" style="font-size:1.1em">${t("You are the <b>admin volunteer</b> of {ngo}. Something is wrong with the Treasurer's mailbox.", { ngo: esc(CASE.ngo) })}</p>
+          <p class="case-role" style="font-size:1.1em">${t("{day}, in the morning. You are the <b>admin volunteer</b> of {ngo}. Something is wrong with the Treasurer's mailbox.", { day: esc(CASE.day), ngo: esc(CASE.ngo) })}</p>
           <div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>${t('Take the printed take-home sheet')}</b><br><span class="muted">${t('Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.')}</span></div></div>
           <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>${t('Work in pairs')}</b><br><span class="muted">${t('One phone and one sheet per pair is enough.')}</span></div></div>
         </div>

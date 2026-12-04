@@ -237,10 +237,10 @@ export default {
   CASE: {
     title: 'La messagerie compromise de la trésorière',
     day: 'Mardi 14 octobre',
-    role: 'Vous êtes le bénévole administratif de l\'ASBL Solidarité. Voici ce que l\'on sait pour l\'instant. D\'autres faits arrivent au fil de la matinée.',
+    role: 'Mardi 14 octobre, dans la matinée. Vous êtes le bénévole administratif de l\'ASBL Solidarité. Voici ce que l\'on sait pour l\'instant. D\'autres faits arrivent au fil de la matinée.',
     events: [
-      { t: 'Lun 16:30', text: 'Claire, la trésorière, a reçu un e-mail « Votre boîte aux lettres est pleine » et s\'est connectée sur une page « Microsoft 365 » depuis son lien.' },
-      { text: 'Un e-mail de la messagerie ONG de Claire arrive chez Tom, le bénévole comptable : « Urgent : payez aujourd\'hui notre fournisseur de l\'événement, 4 200 €, sur ce nouvel IBAN. Je suis en réunion, ne m\'appelez pas. » En pièce jointe : donors.xlsx, avec les noms, e-mails, adresses et IBAN de nos 180 donateurs mensuels.' },
+      { t: 'Lun 13/10 16:30', text: 'Claire, la trésorière, a reçu un e-mail « Votre boîte aux lettres est pleine » et s\'est connectée sur une page « Microsoft 365 » depuis son lien.' },
+      { t: 'Mar 14/10 08:50', text: 'Un e-mail de la messagerie ONG de Claire arrive chez Tom, le bénévole comptable : « Urgent : payez aujourd\'hui notre fournisseur de l\'événement, 4 200 €, sur ce nouvel IBAN. Je suis en réunion, ne m\'appelez pas. » En pièce jointe : donors.xlsx, avec les noms, e-mails, adresses et IBAN de nos 180 donateurs mensuels.' },
       { text: 'Tom fait le virement de 4 200 €.' },
       { text: 'Tom vous en parle à la pause café. Claire ne demande jamais de paiements de cette façon.' },
       { text: 'Vous appelez Claire sur son portable. Elle n\'a jamais envoyé cet e-mail, et se souvient de la page « Microsoft 365 » d\'hier.' },
@@ -279,7 +279,7 @@ export default {
   MODEL: {
     when: 'Mar 14/10 · e-mail envoyé à 08:50, remarqué à 09:15 · consigné à 09:30',
     by: 'Bénévole administratif',
-    what: '08:50 e-mail de la messagerie ONG de la trésorière à Tom : payer 4 200 € sur un nouvel IBAN, avec donors.xlsx (180 donateurs) en pièce jointe. 09:05 Tom a payé. 09:18 la trésorière confirme qu\'elle ne l\'a pas envoyé ; lun. 16:30 elle s\'est connectée sur une fausse page « Microsoft 365 ». Preuves : e-mail conservé (non supprimé), captures d\'écran de l\'e-mail et de la preuve du virement.',
+    what: '08:50 e-mail de la messagerie ONG de la trésorière à Tom : payer 4 200 € sur un nouvel IBAN, avec donors.xlsx (180 donateurs) en pièce jointe. 09:05 Tom a payé. 09:18 la trésorière confirme qu\'elle ne l\'a pas envoyé ; lun. 13/10 à 16:30 elle s\'est connectée sur une fausse page « Microsoft 365 ». Preuves : e-mail conservé (non supprimé), captures d\'écran de l\'e-mail et de la preuve du virement.',
     affected: 'La messagerie Microsoft 365 de la trésorière. 4 200 € envoyés sur un IBAN inconnu. donors.xlsx : noms, e-mails, adresses et IBAN de 180 donateurs.',
     actions: '09:18 appel à la trésorière (portable). 09:20 appel à Tom : plus de paiements, garder l\'e-mail ; captures d\'écran faites. 09:22 appel au Directeur, Marc (portable).',
     s1: 'notre messagerie', s2: 'notre prestataire informatique et le CIRCL', s3: 'jeudi 16 octobre, 12h00',

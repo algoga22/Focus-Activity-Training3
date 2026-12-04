@@ -139,7 +139,7 @@ export default {
   'New facts arrive one by one: decide what to log in Part B (date & time · logged by · what happened & evidence · affected · actions & who was called)': 'Les nouveaux faits arrivent un par un : décidez quoi consigner dans la partie B (date et heure · rédigé par · ce qui s’est passé et preuves · éléments touchés · actions et personnes appelées)',
   'Check · on the phone': 'Vérification · sur le téléphone',
   'Compare your sheet with the model log and tick what it has': 'Comparez votre fiche avec le journal modèle et cochez ce qu’elle contient',
-  "You are the <b>admin volunteer</b> of {ngo}. Something is wrong with the Treasurer's mailbox.": 'Vous êtes le <b>bénévole administratif</b> de l’{ngo}. Quelque chose ne va pas avec la messagerie de la trésorière.',
+  "{day}, in the morning. You are the <b>admin volunteer</b> of {ngo}. Something is wrong with the Treasurer's mailbox.": '{day}, dans la matinée. Vous êtes le <b>bénévole administratif</b> de l’{ngo}. Quelque chose ne va pas avec la messagerie de la trésorière.',
   'Take the printed take-home sheet': 'Prenez la fiche à emporter imprimée',
   'Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.': 'Deux exemplaires chacun : un à remplir maintenant, un à garder. La partie B, au verso, est le journal d’incident.',
   'Work in pairs': 'Travaillez en binôme',
