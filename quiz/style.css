@@ -497,3 +497,8 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .download-card small { color: var(--muted); font-size: .8rem; }
 .download-card:active { transform: scale(.98); }
 .foot-link { display: inline-flex; align-items: center; gap: .35em; margin-bottom: 4px; color: var(--blue); font-weight: 700; font-size: .85rem; text-decoration: none; }
+
+/* EN | FR switch (language of this device only) */
+.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); padding: 2px; gap: 2px; flex: none; }
+.lang-switch button { font: inherit; font-weight: 700; font-size: .78em; letter-spacing: .04em; border: 0; border-radius: 999px; padding: .35em .7em; background: transparent; color: var(--muted); cursor: pointer; }
+.lang-switch button.on { background: var(--purple, #9F54F6); color: #fff; }

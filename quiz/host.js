@@ -6,6 +6,7 @@ import { createGame, board } from './host-game.js?v=__V__';
 import { GAME_TITLE, ROOMS, PHASES, ALL_STEPS, resultsOf } from './game.js?v=__V__';
 import { createLog } from './host-log.js?v=__V__';
 import { LOG_TITLE, CASE, WRITE_MINUTES, isEmpty } from './log.js?v=__V__';
+import { t, langSwitch, onLangChange } from './i18n.js?v=__V__';
 
 const QUESTION_SECONDS = 45; // joint plan: max 45 s per question, the 5 questions fit in 5 minutes
 const AFTER_SECONDS = 30; // at the end of the session the questions are already known: 30 s each
@@ -15,11 +16,25 @@ const params = new URLSearchParams(location.search);
 const $ = (sel) => document.querySelector(sel);
 
 document.getElementById('demo').classList.toggle('hidden', !DEMO);
-$('#credits').innerHTML = `<i class="fa-solid fa-user-shield"></i> ${esc(BOOTCAMP)}<br>University of Luxembourg`;
+$('#main').innerHTML = `<p class="muted">${t('Connecting…')}</p>`;
+let code = null;
+/** Parts of the page outside #main: demo banner, credits and the top bar (re-rendered when the language changes). */
+function renderChrome() {
+  document.title = t('Training 3 – trainer screen (quiz and game)');
+  $('#demo').textContent = t('Demo mode: answers only work in other tabs of this browser. Add the Firebase config to use phones.');
+  $('#credits').innerHTML = `<i class="fa-solid fa-user-shield"></i> ${esc(t(BOOTCAMP))}<br>${t('University of Luxembourg')}`;
+  if (!code) return;
+  $('#topbar').innerHTML = `${wordmark()}<div class="right"><span class="pill purple"><i class="fa-solid fa-shield-halved"></i> ${esc(t(TRAINING))}</span>
+  <span class="pill"><i class="fa-solid fa-hashtag"></i> PIN ${code}</span>
+  ${langSwitch()}
+  <button class="pill reset-room" id="resetRoom" title="${t('Delete all answers and participants and go back to the menu')}"><i class="fa-solid fa-arrows-rotate"></i> ${t('Reset room')}</button></div>`;
+  $('#resetRoom').addEventListener('click', () => actions.resetAll());
+}
+renderChrome();
 const be = await connect();
 
 // ---------------------------------------------------------------- room
-let code = params.get('room') || localStorage.getItem('quiz-host-room');
+code = params.get('room') || localStorage.getItem('quiz-host-room');
 if (code && !(await be.roomExists(code))) code = null;
 if (!code) code = await createRoom();
 localStorage.setItem('quiz-host-room', code);
@@ -27,10 +42,7 @@ history.replaceState(null, '', `?room=${code}${params.has('demo') ? '&demo' : ''
 
 const joinUrl = new URL(`./?room=${code}${params.has('demo') ? '&demo' : ''}`, location.href).href;
 const shortUrl = new URL('./', location.href).href.replace(/^https?:\/\//, '');
-$('#topbar').innerHTML = `${wordmark()}<div class="right"><span class="pill purple"><i class="fa-solid fa-shield-halved"></i> ${esc(TRAINING)}</span>
-  <span class="pill"><i class="fa-solid fa-hashtag"></i> PIN ${code}</span>
-  <button class="pill reset-room" id="resetRoom" title="Delete all answers and participants and go back to the menu"><i class="fa-solid fa-arrows-rotate"></i> Reset room</button></div>`;
-$('#resetRoom').addEventListener('click', () => actions.resetAll());
+renderChrome();
 
 async function createRoom() {
   for (let i = 0; i < 20; i++) {
@@ -59,10 +71,10 @@ const keysOf = (mode) => (mode === 'log' ? ['logs']
   : (mode === 'game' ? ALL_STEPS.map((x) => x.key) : QUESTIONS.map((Q) => answerKey(Q, mode))).map((k) => `answers/${k}`));
 const hasAnswers = (mode) => (mode === 'log' ? Object.values(room.logs || {}).some((e) => !isEmpty(e))
   : keysOf(mode).some((p) => room.answers?.[p.slice('answers/'.length)]));
-const ACTIVITY = { quiz: 'quiz (start)', [AFTER]: 'quiz (end)', game: 'game "Put out the fire"', log: 'game "Write the log"' };
+const activity = (mode) => t({ quiz: 'quiz (start)', [AFTER]: 'quiz (end)', game: 'game "Put out the fire"', log: 'game "Write the log"' }[mode]);
 async function clearIfPlayed() {
   if (!hasAnswers(room.mode)) return true;
-  if (!confirm(`This ${ACTIVITY[room.mode]} was already played in this room.\n\nStart again? Its previous answers will be deleted (the other activities are kept).`)) return false;
+  if (!confirm(t('This {activity} was already played in this room.\n\nStart again? Its previous answers will be deleted (the other activities are kept).', { activity: activity(room.mode) }))) return false;
   await be.resetRoom(code, keysOf(room.mode));
   return true;
 }
@@ -82,19 +94,19 @@ const actions = {
   },
   toggleCorrect: () => { showCorrect = !showCorrect; build(); update(); },
   toggleTable: () => { showTable = !showTable; build(); update(); },
-  copy: async () => { await navigator.clipboard.writeText(joinUrl); flash('#copy', '<i class="fa-solid fa-check"></i> Link copied'); },
+  copy: async () => { await navigator.clipboard.writeText(joinUrl); flash('#copy', `<i class="fa-solid fa-check"></i> ${t('Link copied')}`); },
   csv: downloadCsv,
   remove: async () => {
-    if (!confirm('Delete ALL the data of this room (quiz at the start, both games and quiz at the end)? Download the CSV files first if you need them.')) return;
+    if (!confirm(t('Delete ALL the data of this room (quiz at the start, both games and quiz at the end)? Download the CSV files first if you need them.'))) return;
     await be.deleteRoom(code);
   },
   restart: async () => {
-    if (!confirm(`Restart the ${ACTIVITY[room.mode]} from the beginning?\n\nIts answers will be deleted (the other activities are kept). Participants stay connected and do not need to scan the QR code again.`)) return;
+    if (!confirm(t('Restart the {activity} from the beginning?\n\nIts answers will be deleted (the other activities are kept). Participants stay connected and do not need to scan the QR code again.', { activity: activity(room.mode) }))) return;
     await be.resetRoom(code, keysOf(room.mode));
   },
   resetAll: async () => {
     if (!room || room.hostUid !== be.uid) return;
-    if (!confirm(`Reset the room (PIN ${code})?\n\nEVERYTHING is deleted: the answers of the quiz at the start, both games and the quiz at the end, and the list of participants. Download the CSV files first if you need them.\n\nA new room opens with a NEW PIN and QR code: participants must scan again.`)) return;
+    if (!confirm(t('Reset the room (PIN {code})?\n\nEVERYTHING is deleted: the answers of the quiz at the start, both games and the quiz at the end, and the list of participants. Download the CSV files first if you need them.\n\nA new room opens with a NEW PIN and QR code: participants must scan again.', { code }))) return;
     resetting = true;
     await be.deleteRoom(code);
     actions.newQuiz();
@@ -112,7 +124,8 @@ actions.lBrief = async () => { if (await clearIfPlayed()) briefLog(); };
 
 const RESTART = ['restart', '<i class="fa-solid fa-rotate-left"></i> Restart', 'danger'];
 function setActions(list) {
-  $('#actions').innerHTML = list.map(([id, label, cls = '']) => `<button class="btn ${cls}" id="${id}" data-act="${id}">${label}</button>`).join('');
+  $('#actions').innerHTML = list.map(([id, label, cls = '']) => `<button class="btn ${cls}" id="${id}" data-act="${id}">${
+    id === 'restart' ? `<i class="fa-solid fa-rotate-left"></i> ${t('Restart')}` : label}</button>`).join('');
 }
 $('#actions').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) actions[b.dataset.act]?.(); });
 document.addEventListener('keydown', (e) => {
@@ -137,7 +150,18 @@ function build() {
   else if (phase === 'question') buildQuestion();
   else if (phase === 'closed') buildResults();
   else buildSummary();
+  fitQuestion();
 }
+
+/** Long questions (French is about 20% longer): shrink the question title until the screen fits without scrolling. */
+function fitQuestion() {
+  const h = $('#main .question'); if (!h) return;
+  h.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(h).fontSize);
+  for (let k = 0.95; k >= 0.7 && document.documentElement.scrollHeight > innerHeight; k -= 0.05) h.style.fontSize = `${base * k}px`;
+}
+addEventListener('resize', fitQuestion);
+document.fonts?.ready.then(fitQuestion);
 
 function update() {
   const { phase } = room.state;
@@ -166,45 +190,45 @@ function update() {
 
 const progress = (q) => `<div class="progress">${QUESTIONS.map((_, i) => `<span class="${i < q ? 'done' : i === q ? 'now' : ''}"></span>`).join('')}</div>`;
 const qHead = (q, extra = '') => `<div class="q-head"><div>
-    <div class="kicker"><i class="fa-solid fa-triangle-exclamation"></i>Incident ${q + 1} of ${QUESTIONS.length}${extra}</div>${progress(q)}</div>
+    <div class="kicker"><i class="fa-solid fa-triangle-exclamation"></i>${t('Incident {n} of {total}', { n: q + 1, total: QUESTIONS.length })}${extra}</div>${progress(q)}</div>
     <span class="pill"><i class="fa-solid fa-${QUESTIONS[q].loIcon}"></i> ${esc(QUESTIONS[q].lo)}</span></div>`;
 
 function buildMenu() {
   const n = players().length;
-  const done = (mode) => (hasAnswers(mode) ? '<span class="done-chip"><i class="fa-solid fa-circle-check"></i> Played: results kept</span>' : '');
+  const done = (mode) => (hasAnswers(mode) ? `<span class="done-chip"><i class="fa-solid fa-circle-check"></i> ${t('Played: results kept')}</span>` : '');
   $('#main').innerHTML = `
-    <div><div class="kicker"><i class="fa-solid fa-table-cells-large"></i>PIN ${code} · <span id="count">${n}</span> connected</div><h1>What do we play?</h1></div>
+    <div><div class="kicker"><i class="fa-solid fa-table-cells-large"></i>PIN ${code} · ${t('{n} connected', { n: `<span id="count">${n}</span>` })}</div><h1>${t('What do we play?')}</h1></div>
     <section class="menu">
       <button class="menu-card quiz" data-act="pickQuiz">
         <span class="mc-icon"><i class="fa-solid fa-circle-question"></i></span>
-        <span class="kicker">Challenge 2 · minutes 3–8 · start</span>
-        <h2>Quiz: what would you do?</h2>
-        <span class="muted">${QUESTIONS.length} real-life incidents · one per learning outcome · what the group already knows</span>
-        ${done('quiz')}<span class="go">Open the quiz <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="kicker">${t('Challenge 2 · minutes 3–8 · start')}</span>
+        <h2>${t('Quiz: what would you do?')}</h2>
+        <span class="muted">${t('{n} real-life incidents · one per learning outcome · what the group already knows', { n: QUESTIONS.length })}</span>
+        ${done('quiz')}<span class="go">${t('Open the quiz')} <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card game" data-act="pickGame">
         <span class="mc-icon"><i class="fa-solid fa-fire"></i></span>
-        <span class="kicker">Game 1 · Challenge 3 · minutes 23–35</span>
-        <h2>${GAME_TITLE}: the 5 steps</h2>
-        <span class="muted">${ROOMS.length} incidents · vote on ${PHASES.length} decisions each: Stop, Tell, Secure, Log, Escalate</span>
-        ${done('game')}<span class="go">Open game 1 <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="kicker">${t('Game 1 · Challenge 3 · minutes 23–35')}</span>
+        <h2>${t('{title}: the 5 steps', { title: esc(t(GAME_TITLE)) })}</h2>
+        <span class="muted">${t('{rooms} incidents · vote on {n} decisions each: {steps}', { rooms: ROOMS.length, n: PHASES.length, steps: PHASES.map((p) => esc(p.name)).join(', ') })}</span>
+        ${done('game')}<span class="go">${t('Open game 1')} <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card log" data-act="pickLog">
         <span class="mc-icon"><i class="fa-solid fa-clipboard-list"></i></span>
-        <span class="kicker">Game 2 · Challenge 4 · minutes 35–47</span>
-        <h2>${LOG_TITLE}: ${esc(CASE.title.toLowerCase())}</h2>
-        <span class="muted">Pick the contacts and draft the holding statement · log the facts on the paper sheet as they arrive · ${WRITE_MINUTES} min in pairs</span>
-        ${done('log')}<span class="go">Open game 2 <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="kicker">${t('Game 2 · Challenge 4 · minutes 35–47')}</span>
+        <h2>${t('{title}: {case}', { title: esc(t(LOG_TITLE)), case: esc(CASE.title.toLowerCase()) })}</h2>
+        <span class="muted">${t('Pick the contacts and draft the holding statement · log the facts on the paper sheet as they arrive · {n} min in pairs', { n: WRITE_MINUTES })}</span>
+        ${done('log')}<span class="go">${t('Open game 2')} <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card after" data-act="pickAfter">
         <span class="mc-icon"><i class="fa-solid fa-chart-line"></i></span>
-        <span class="kicker">Challenge 2 · minutes 52–57 · end</span>
-        <h2>Quiz again: what have we learned?</h2>
-        <span class="muted">The same ${QUESTIONS.length} questions · 30 s each · before / after comparison for the group and for each person</span>
-        ${done(AFTER)}<span class="go">Open the final quiz <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="kicker">${t('Challenge 2 · minutes 52–57 · end')}</span>
+        <h2>${t('Quiz again: what have we learned?')}</h2>
+        <span class="muted">${t('The same {n} questions · 30 s each · before / after comparison for the group and for each person', { n: QUESTIONS.length })}</span>
+        ${done(AFTER)}<span class="go">${t('Open the final quiz')} <i class="fa-solid fa-arrow-right"></i></span>
       </button>
     </section>
-    <p class="muted"><i class="fa-solid fa-circle-info"></i> Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data. · <a href="demos/" target="_blank"><i class="fa-solid fa-circle-play"></i> Watch the demo videos</a></p>`;
+    <p class="muted"><i class="fa-solid fa-circle-info"></i> ${t("Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data.")} · <a href="demos/" target="_blank"><i class="fa-solid fa-circle-play"></i> ${t('Watch the demo videos')}</a></p>`;
   setActions([]);
 }
 $('#main').addEventListener('click', (e) => { const b = e.target.closest('.menu-card[data-act]'); if (b) actions[b.dataset.act]?.(); });
@@ -218,26 +242,26 @@ function buildLobby() {
     <section class="lobby">
       <div class="qr-wrap"><div class="qr">${qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div></div>
       <div class="join">
-        <div class="kicker"><i class="fa-solid fa-tower-broadcast"></i>${isGame ? `Challenge 3 · ${GAME_TITLE}` : isAfter() ? 'Last check · same questions as at the start' : 'Incident response team · assembling'}</div>
-        <h1>${isGame ? '<span>Put out</span> the fire' : isAfter() ? 'What have we <span>learned</span>?' : 'Join the <span>response team</span>'}</h1>
+        <div class="kicker"><i class="fa-solid fa-tower-broadcast"></i>${isGame ? `${t('Challenge 3')} · ${esc(t(GAME_TITLE))}` : isAfter() ? t('Last check · same questions as at the start') : t('Incident response team · assembling')}</div>
+        <h1>${isGame ? t('<span>Put out</span> the fire') : isAfter() ? t('What have we <span>learned</span>?') : t('Join the <span>response team</span>')}</h1>
         ${isGame ? `<div class="rules">
-          <span><i class="fa-solid fa-clock"></i> The fire <b>grows every second</b></span>
-          <span><i class="fa-solid fa-droplet"></i> Right move = <b>water</b></span>
-          <span><i class="fa-solid fa-gas-pump"></i> Trap card = <b>petrol</b></span></div>` : ''}
+          <span><i class="fa-solid fa-clock"></i> ${t('The fire <b>grows every second</b>')}</span>
+          <span><i class="fa-solid fa-droplet"></i> ${t('Right move = <b>water</b>')}</span>
+          <span><i class="fa-solid fa-gas-pump"></i> ${t('Trap card = <b>petrol</b>')}</span></div>` : ''}
         <div class="steps">
-          <span class="step"><b>1</b> Scan the QR code with your phone camera</span>
-          <span class="step"><b>2</b> Pick a nickname or a cyber name</span>
+          <span class="step"><b>1</b> ${t('Scan the QR code with your phone camera')}</span>
+          <span class="step"><b>2</b> ${t('Pick a nickname or a cyber name')}</span>
         </div>
-        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter the PIN</span><span class="code">${code}</span></div>
+        <div class="code-box"><span class="muted">${t('or go to {url} and enter the PIN', { url: `<span class="url">${esc(shortUrl)}</span>` })}</span><span class="code">${code}</span></div>
         <div class="crew">
-          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${isGame ? `firefighters ready · ${ROOMS.length} incidents · ${PHASES.length} steps each · already joined for the quiz? You're in` : isAfter() ? `responders ready · the same ${QUESTIONS.length} questions · 30 seconds each · then we compare with the start` : 'responders ready · 5 incidents · 45 seconds each · not an exam'}</span></div>
+          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${isGame ? t("firefighters ready · {rooms} incidents · {n} steps each · already joined for the quiz? You're in", { rooms: ROOMS.length, n: PHASES.length }) : isAfter() ? t('responders ready · the same {n} questions · 30 seconds each · then we compare with the start', { n: QUESTIONS.length }) : t('responders ready · {n} incidents · {s} seconds each · not an exam', { n: QUESTIONS.length, s: QUESTION_SECONDS })}</span></div>
           <div class="players" id="players"></div>
         </div>
       </div>
       ${isGame ? `<div class="lobby-board">${board(resultsOf(null))}</div>` : ''}
     </section>`;
-  setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['copy', '<i class="fa-solid fa-link"></i> Copy link for the chat', 'ghost'],
-    isGame ? ['gBegin', 'Start the game <i class="fa-solid fa-fire-extinguisher"></i>', 'alert'] : ['start', `${isAfter() ? 'Start the final quiz' : 'Start the quiz'} <i class="fa-solid fa-arrow-right"></i>`, 'alert']]);
+  setActions([['menu', `<i class="fa-solid fa-table-cells-large"></i> ${t('Menu')}`, 'ghost'], ['copy', `<i class="fa-solid fa-link"></i> ${t('Copy link for the chat')}`, 'ghost'],
+    isGame ? ['gBegin', `${t('Start the game')} <i class="fa-solid fa-fire-extinguisher"></i>`, 'alert'] : ['start', `${isAfter() ? t('Start the final quiz') : t('Start the quiz')} <i class="fa-solid fa-arrow-right"></i>`, 'alert']]);
 }
 
 function buildLogLobby() {
@@ -247,29 +271,29 @@ function buildLogLobby() {
     <section class="lobby">
       <div class="qr-wrap"><div class="qr">${qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div></div>
       <div class="join">
-        <div class="kicker"><i class="fa-solid fa-clipboard-list"></i>Game 2 · ${esc(LOG_TITLE)}</div>
-        <h1>Write the <span>incident log</span></h1>
+        <div class="kicker"><i class="fa-solid fa-clipboard-list"></i>${t('Game 2')} · ${esc(t(LOG_TITLE))}</div>
+        <h1>${t('Write the <span>incident log</span>')}</h1>
         <div class="rules">
-          <span><i class="fa-solid fa-phone-volume"></i> Pick <b>who to call</b> and draft the <b>holding statement</b></span>
-          <span><i class="fa-solid fa-file-pen"></i> Log the facts <b>on the paper sheet</b> as they arrive</span>
-          <span><i class="fa-solid fa-list-check"></i> <b>Check</b> your sheet against the model</span></div>
+          <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and draft the <b>holding statement</b>')}</span>
+          <span><i class="fa-solid fa-file-pen"></i> ${t('Log the facts <b>on the paper sheet</b> as they arrive')}</span>
+          <span><i class="fa-solid fa-list-check"></i> ${t('<b>Check</b> your sheet against the model')}</span></div>
         <div class="steps">
-          <span class="step"><b>1</b> Work in pairs: one phone per pair</span>
-          <span class="step"><b>2</b> Already joined? You're in. New? Scan the QR code</span>
+          <span class="step"><b>1</b> ${t('Work in pairs: one phone per pair')}</span>
+          <span class="step"><b>2</b> ${t("Already joined? You're in. New? Scan the QR code")}</span>
         </div>
-        <div class="code-box"><span class="muted">or go to <span class="url">${esc(shortUrl)}</span> and enter the PIN</span><span class="code">${code}</span></div>
+        <div class="code-box"><span class="muted">${t('or go to {url} and enter the PIN', { url: `<span class="url">${esc(shortUrl)}</span>` })}</span><span class="code">${code}</span></div>
         <div class="crew">
-          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">responders ready · ${WRITE_MINUTES} minutes in pairs · take the printed take-home sheet · then we review together, anonymously</span></div>
+          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${t('responders ready · {n} minutes in pairs · take the printed take-home sheet · then we review together, anonymously', { n: WRITE_MINUTES })}</span></div>
           <div class="players" id="players"></div>
         </div>
       </div>
     </section>`;
-  setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['copy', '<i class="fa-solid fa-link"></i> Copy link for the chat', 'ghost'],
-    ['lBrief', 'How it works <i class="fa-solid fa-arrow-right"></i>', 'alert']]);
+  setActions([['menu', `<i class="fa-solid fa-table-cells-large"></i> ${t('Menu')}`, 'ghost'], ['copy', `<i class="fa-solid fa-link"></i> ${t('Copy link for the chat')}`, 'ghost'],
+    ['lBrief', `${t('How it works')} <i class="fa-solid fa-arrow-right"></i>`, 'alert']]);
 }
 
-const optionTiles = (Q) => Object.entries(Q.options).map(([l, t]) =>
-  `<div class="option opt-${l}"><span class="letter">${l}</span><i class="ico fa-solid fa-${Q.icons[l]}"></i><span>${esc(t)}</span></div>`).join('');
+const optionTiles = (Q) => Object.entries(Q.options).map(([l, text]) =>
+  `<div class="option opt-${l}"><span class="letter">${l}</span><i class="ico fa-solid fa-${Q.icons[l]}"></i><span>${esc(text)}</span></div>`).join('');
 
 function buildQuestion() {
   const { q, startedAt } = room.state;
@@ -282,19 +306,19 @@ function buildQuestion() {
         ${SCENES[Q.key]}
         <div class="status-row">
           <div class="timer" id="timer"></div>
-          <div><span class="count" id="answered">0</span> <span class="muted">/ <span id="joined">0</span> answered</span></div>
+          <div><span class="count" id="answered">0</span> <span class="muted">${t('/ {n} answered', { n: '<span id="joined">0</span>' })}</span></div>
         </div>
         <div class="answered-avatars" id="answered-avatars"></div>
       </aside>
     </section>`;
   const tick = () => {
     const left = Math.max(0, seconds() - Math.floor((Date.now() - startedAt) / 1000));
-    const t = $('#timer'); if (!t) return;
-    t.textContent = left; t.style.setProperty('--p', left / seconds());
-    t.classList.toggle('hurry', left <= HURRY_SECONDS);
+    const el = $('#timer'); if (!el) return;
+    el.textContent = left; el.style.setProperty('--p', left / seconds());
+    el.classList.toggle('hurry', left <= HURRY_SECONDS);
   };
   tick(); timer = setInterval(tick, 500);
-  setActions([RESTART, ['close', 'Close answers <i class="fa-solid fa-lock"></i>', 'alert']]);
+  setActions([RESTART, ['close', `${t('Close answers')} <i class="fa-solid fa-lock"></i>`, 'alert']]);
 }
 
 function buildResults() {
@@ -305,15 +329,15 @@ function buildResults() {
   const counts = Object.fromEntries(Object.keys(Q.options).map((l) => [l, answers.filter((a) => a.choice.includes(l)).length]));
   const max = Math.max(1, ...Object.values(counts));
   $('#main').innerHTML = `
-    ${qHead(q, ` · ${n} answer${n === 1 ? '' : 's'}`)}
+    ${qHead(q, ` · ${t(n === 1 ? '{n} answer' : '{n} answers', { n })}`)}
     <section class="q-layout">
       <div><h1 class="question">${esc(Q.text)}</h1>
-        <div class="bars">${Object.entries(Q.options).map(([l, t]) => {
+        <div class="bars">${Object.entries(Q.options).map(([l, text]) => {
           const ok = Q.correct.includes(l);
           const cls = showCorrect ? (ok ? 'correct' : 'dim') : '';
           return `<div class="bar-row opt-${l} ${cls}"><span class="letter">${l}</span>
             <div class="bar"><i class="fill" data-w="${(counts[l] / max) * 100}"></i>
-              <span class="label"><i class="fa-solid fa-${Q.icons[l]}"></i>${esc(t)}</span></div>
+              <span class="label"><i class="fa-solid fa-${Q.icons[l]}"></i>${esc(text)}</span></div>
             <span class="bar-num">${counts[l]}${showCorrect && ok ? ' <i class="fa-solid fa-circle-check tick"></i>' : ''}</span></div>`;
         }).join('')}</div></div>
       ${SCENES[Q.key]}
@@ -321,8 +345,8 @@ function buildResults() {
   grow();
   const last = q === QUESTIONS.length - 1;
   // At the start the right answers stay hidden: the same quiz is used again at the end to measure progress
-  setActions([RESTART, ...(isAfter() ? [['toggleCorrect', showCorrect ? '<i class="fa-solid fa-eye-slash"></i> Hide correct answer' : '<i class="fa-solid fa-eye"></i> Show correct answer', 'ghost']] : []),
-    ['next', last ? (isAfter() ? 'Before / after <i class="fa-solid fa-chart-line"></i>' : 'Mission debrief <i class="fa-solid fa-flag-checkered"></i>') : 'Next incident <i class="fa-solid fa-arrow-right"></i>', 'alert']]);
+  setActions([RESTART, ...(isAfter() ? [['toggleCorrect', showCorrect ? `<i class="fa-solid fa-eye-slash"></i> ${t('Hide correct answer')}` : `<i class="fa-solid fa-eye"></i> ${t('Show correct answer')}`, 'ghost']] : []),
+    ['next', last ? (isAfter() ? `${t('Before / after')} <i class="fa-solid fa-chart-line"></i>` : `${t('Mission debrief')} <i class="fa-solid fa-flag-checkered"></i>`) : `${t('Next incident')} <i class="fa-solid fa-arrow-right"></i>`, 'alert']]);
 }
 
 function results(mode = room.mode) {
@@ -352,29 +376,28 @@ function buildSummary() {
   const isWeak = (s) => s.answered && s.rate < WEAK_BELOW;
   const weak = stats.filter(isWeak).sort((a, b) => a.rate - b.rate);
   $('#main').innerHTML = `
-    <div><div class="kicker"><i class="fa-solid fa-flag-checkered"></i>Mission debrief</div><h1>What our team already knows</h1></div>
+    <div><div class="kicker"><i class="fa-solid fa-flag-checkered"></i>${t('Mission debrief')}</div><h1>${t('What our team already knows')}</h1></div>
     <section class="summary">
       <div class="card">
-        <h3 style="margin-bottom:.6em">Fully correct answers per objective</h3>
+        <h3 style="margin-bottom:.6em">${t('Fully correct answers per objective')}</h3>
         ${stats.map((s) => `<div class="lo-row ${isWeak(s) ? 'weak' : ''}">
           <span class="lo-icon"><i class="fa-solid fa-${s.Q.loIcon}"></i></span><b>${esc(s.Q.lo)}</b>
           <div class="bar"><i class="fill" data-w="${Math.round(s.rate * 100)}"></i></div><span class="bar-num">${Math.round(s.rate * 100)}%</span>
-          ${isWeak(s) ? `<span class="why"><i class="fa-solid fa-circle-exclamation"></i> Common belief: ${esc(s.Q.misconception)}</span>` : ''}</div>`).join('')}
+          ${isWeak(s) ? `<span class="why"><i class="fa-solid fa-circle-exclamation"></i> ${t('Common belief:')} ${esc(s.Q.misconception)}</span>` : ''}</div>`).join('')}
       </div>
       <div style="display:flex;flex-direction:column;gap:1.2em">
         <div class="card" style="display:flex;align-items:center;gap:1.2em">
           <div class="gauge" style="--p:${avg / MAX_POINTS}"><div><b>${avg.toFixed(1)}</b><small>/ ${MAX_POINTS}</small></div></div>
-          <div><h3>Team score</h3><div class="muted">average of ${n} responder${n === 1 ? '' : 's'}</div></div></div>
-        <div class="card"><h3 style="margin-bottom:.5em"><i class="fa-solid fa-crosshairs" style="color:var(--alert)"></i> Spend more time on</h3>
+          <div><h3>${t('Team score')}</h3><div class="muted">${t(n === 1 ? 'average of {n} responder' : 'average of {n} responders', { n })}</div></div></div>
+        <div class="card"><h3 style="margin-bottom:.5em"><i class="fa-solid fa-crosshairs" style="color:var(--alert)"></i> ${t('Spend more time on')}</h3>
           ${weak.length ? weak.map((s) => `<div style="padding:.2em 0"><i class="fa-solid fa-${s.Q.loIcon}" style="width:1.4em;color:var(--alert)"></i><b>${esc(s.Q.lo)}</b></div>`).join('')
-            : '<div class="muted">Nothing stands out: well done, team!</div>'}</div>
+            : `<div class="muted">${t('Nothing stands out: well done, team!')}</div>`}</div>
       </div>
     </section>
-    ${showTable ? `<section class="card"><table><tr><th>Responder</th>${QUESTIONS.map((_, i) => `<th>Q${i + 1}</th>`).join('')}<th>Total</th></tr>
+    ${showTable ? `<section class="card"><table><tr><th>${t('Responder')}</th>${QUESTIONS.map((_, i) => `<th>Q${i + 1}</th>`).join('')}<th>${t('Total')}</th></tr>
       ${rows.map((r) => `<tr><td>${esc(r.nick)}</td>${r.per.map((x) => `<td>${x.choice || '–'} (${x.points})</td>`).join('')}<td><b>${r.total}</b></td></tr>`).join('')}</table></section>` : ''}`;
   grow();
-  setActions([RESTART, ['toggleTable', showTable ? 'Hide individual scores' : '<i class="fa-solid fa-table"></i> Individual scores', 'ghost'],
-    ['csv', '<i class="fa-solid fa-download"></i> Download CSV', 'ghost'], ['remove', '<i class="fa-solid fa-trash-can"></i> Delete data', 'ghost'], ['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu']]);
+  setActions([RESTART, ['toggleTable', showTable ? t('Hide individual scores') : `<i class="fa-solid fa-table"></i> ${t('Individual scores')}`, 'ghost'], ...endActions('csv')]);
 }
 
 function buildCompare() {
@@ -386,11 +409,11 @@ function buildCompare() {
   const improved = both.filter((r) => r.total > before[after.indexOf(r)].total).length;
   const still = QUESTIONS.map((Q, i) => ({ Q, rate: ra[i] })).filter((x) => x.rate != null && x.rate < WEAK_BELOW);
   $('#main').innerHTML = `
-    <div><div class="kicker"><i class="fa-solid fa-chart-line"></i>Before / after · same ${QUESTIONS.length} questions</div><h1>What we have learned</h1></div>
+    <div><div class="kicker"><i class="fa-solid fa-chart-line"></i>${t('Before / after · same {n} questions', { n: QUESTIONS.length })}</div><h1>${t('What we have learned')}</h1></div>
     <section class="summary">
       <div class="card">
-        <h3 style="margin-bottom:.3em">Fully correct answers per objective</h3>
-        <div class="legend"><span><i class="sw before"></i> Start of the session</span><span><i class="sw after"></i> End of the session</span></div>
+        <h3 style="margin-bottom:.3em">${t('Fully correct answers per objective')}</h3>
+        <div class="legend"><span><i class="sw before"></i> ${t('Start of the session')}</span><span><i class="sw after"></i> ${t('End of the session')}</span></div>
         ${QUESTIONS.map((Q, i) => {
           const d = rb[i] != null && ra[i] != null ? Math.round((ra[i] - rb[i]) * 100) : null;
           return `<div class="cmp-row"><span class="lo-icon"><i class="fa-solid fa-${Q.loIcon}"></i></span><b>${esc(Q.lo)}</b>
@@ -401,24 +424,28 @@ function buildCompare() {
       </div>
       <div style="display:flex;flex-direction:column;gap:1.2em">
         <div class="card ba">
-          <div class="gauge small" style="--p:${(ab || 0) / MAX_POINTS}"><div><b>${ab == null ? '–' : ab.toFixed(1)}</b><small>start</small></div></div>
+          <div class="gauge small" style="--p:${(ab || 0) / MAX_POINTS}"><div><b>${ab == null ? '–' : ab.toFixed(1)}</b><small>${t('start')}</small></div></div>
           <i class="fa-solid fa-arrow-right"></i>
-          <div class="gauge" style="--p:${(aa || 0) / MAX_POINTS}"><div><b>${aa == null ? '–' : aa.toFixed(1)}</b><small>end · / ${MAX_POINTS}</small></div></div>
+          <div class="gauge" style="--p:${(aa || 0) / MAX_POINTS}"><div><b>${aa == null ? '–' : aa.toFixed(1)}</b><small>${t('end')} · / ${MAX_POINTS}</small></div></div>
         </div>
-        <div class="card"><h3><i class="fa-solid fa-arrow-trend-up" style="color:var(--good)"></i> ${improved} of ${both.length} improved their score</h3>
-          <div class="muted" style="margin-top:.3em">People who answered both quizzes</div></div>
-        <div class="card"><h3 style="margin-bottom:.4em"><i class="fa-solid fa-crosshairs" style="color:var(--alert)"></i> Still to work on</h3>
+        <div class="card"><h3><i class="fa-solid fa-arrow-trend-up" style="color:var(--good)"></i> ${t('{n} of {total} improved their score', { n: improved, total: both.length })}</h3>
+          <div class="muted" style="margin-top:.3em">${t('People who answered both quizzes')}</div></div>
+        <div class="card"><h3 style="margin-bottom:.4em"><i class="fa-solid fa-crosshairs" style="color:var(--alert)"></i> ${t('Still to work on')}</h3>
           ${still.length ? still.map((x) => `<div style="padding:.2em 0"><b>${esc(x.Q.lo)}</b> <span class="muted">· ${esc(x.Q.misconception)}</span></div>`).join('')
-            : '<div class="muted">Every objective is above 60%: well done, team!</div>'}</div>
+            : `<div class="muted">${t('Every objective is above 60%: well done, team!')}</div>`}</div>
       </div>
     </section>
-    ${showTable ? `<section class="card"><table><tr><th>Responder</th>${QUESTIONS.map((_, i) => `<th>Q${i + 1}</th>`).join('')}<th>Start</th><th>End</th><th>Progress</th></tr>
+    ${showTable ? `<section class="card"><table><tr><th>${t('Responder')}</th>${QUESTIONS.map((_, i) => `<th>Q${i + 1}</th>`).join('')}<th>${t('Start')}</th><th>${t('End')}</th><th>${t('Progress')}</th></tr>
       ${after.map((r, k) => { const b = before[k]; const d = r.answered && b.answered ? r.total - b.total : null;
         return `<tr><td>${esc(r.nick)}</td>${r.per.map((x, i) => `<td>${b.per[i].choice || '–'} → ${x.choice || '–'}</td>`).join('')}
           <td>${b.answered ? b.total : '–'}</td><td><b>${r.answered ? r.total : '–'}</b></td><td class="${d > 0 ? 'good' : d < 0 ? 'trap' : ''}">${d == null ? '–' : (d > 0 ? '+' : '') + d}</td></tr>`; }).join('')}</table></section>` : ''}`;
   grow();
-  setActions([RESTART, ['toggleTable', showTable ? 'Hide individual progress' : '<i class="fa-solid fa-table"></i> Individual progress', 'ghost'],
-    ['csv', '<i class="fa-solid fa-download"></i> Download CSV', 'ghost'], ['remove', '<i class="fa-solid fa-trash-can"></i> Delete data', 'ghost'], ['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu']]);
+  setActions([RESTART, ['toggleTable', showTable ? t('Hide individual progress') : `<i class="fa-solid fa-table"></i> ${t('Individual progress')}`, 'ghost'], ...endActions('csv')]);
+}
+/** Last buttons of every results screen: CSV, delete the data, menu. */
+function endActions(csv) {
+  return [[csv, `<i class="fa-solid fa-download"></i> ${t('Download CSV')}`, 'ghost'], ['remove', `<i class="fa-solid fa-trash-can"></i> ${t('Delete data')}`, 'ghost'],
+    ['menu', `<i class="fa-solid fa-table-cells-large"></i> ${t('Menu')}`]];
 }
 
 function downloadCsv() {
@@ -437,21 +464,25 @@ function downloadCsv() {
 
 function renderDeleted() {
   clearInterval(timer);
-  $('#main').innerHTML = `<div><div class="kicker">PIN ${code}</div><h1>The data of this room was deleted</h1></div>`;
-  setActions([['newQuiz', 'New room', 'alert']]);
+  $('#main').innerHTML = `<div><div class="kicker">PIN ${code}</div><h1>${t('The data of this room was deleted')}</h1></div>`;
+  setActions([['newQuiz', t('New room'), 'alert']]);
 }
 function renderNotHost() {
-  $('#main').innerHTML = `<div><div class="kicker">PIN ${code}</div><h1>This room was opened on another device</h1></div>`;
-  setActions([['newQuiz', 'Open a new room', 'alert']]);
+  $('#main').innerHTML = `<div><div class="kicker">PIN ${code}</div><h1>${t('This room was opened on another device')}</h1></div>`;
+  setActions([['newQuiz', t('Open a new room'), 'alert']]);
 }
 
 // Start listening last: the demo backend calls back immediately
-be.watchRoom(code, (r) => {
-  room = r;
+function render(force = false) {
   if (!room) return resetting ? undefined : renderDeleted();
   if (room.hostUid !== be.uid) return renderNotHost();
   const st = room.state || {};
   const key = `${room.mode}:${st.phase}:${st.q}:${st.round}:${st.step}`;
-  if (key !== viewKey) { viewKey = key; showCorrect = false; showTable = false; build(); }
+  if (force) { viewKey = key; build(); }
+  else if (key !== viewKey) { viewKey = key; showCorrect = false; showTable = false; build(); }
   update();
-});
+}
+let seen = false; // the room arrived at least once
+be.watchRoom(code, (r) => { room = r; seen = true; render(); });
+// EN | FR switch: this screen only. Redraw the chrome and the current view (keeps toggles such as "show correct answer").
+onLangChange(() => { renderChrome(); if (seen) render(true); });

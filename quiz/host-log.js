@@ -4,18 +4,24 @@
 // Part 2 reveals one fact every REVEAL_SECONDS: the host writes state.shown, the phones follow it.
 import { CASE, FIELDS, CONTACTS, RIGHT_CONTACTS, STATEMENT, MODEL, MODEL_NEXT, PLAN_MINUTES, LOG_MINUTES, START_EVENTS, REVEAL_SECONDS, checks, scoreOf, MAX_SCORE, isEmpty } from './log.js?v=__V__';
 import { avatar } from './brand.js?v=__V__';
+import { t } from './i18n.js?v=__V__';
 
 // ---------------------------------------------------------------- shared pieces (also used by the phone page)
 /** The case as a timeline: the first `n` facts (all by default); with `more`, a line saying more facts are coming. */
 export const caseTimeline = (esc, cls = '', n = CASE.events.length, more = false) => `<ol class="timeline ${cls}">${CASE.events.slice(0, n).map((e, i) =>
   `<li class="${e.noise ? 'noise' : ''} ${i >= START_EVENTS && i === n - 1 ? 'new' : ''}"><span class="tl-time">${esc(e.t)}</span><i class="fa-solid fa-${e.icon} tl-icon"></i><span>${esc(e.text)}</span></li>`).join('')}${
-  more && n < CASE.events.length ? `<li class="more"><span class="tl-time">…</span><i class="fa-solid fa-hourglass-half fa-fade tl-icon"></i><span>More facts arrive soon (${CASE.events.length - n} to go)</span></li>` : ''}</ol>`;
+  more && n < CASE.events.length ? `<li class="more"><span class="tl-time">…</span><i class="fa-solid fa-hourglass-half fa-fade tl-icon"></i><span>${t('More facts arrive soon ({n} to go)', { n: CASE.events.length - n })}</span></li>` : ''}</ol>`;
 
 export const statementText = (esc, e) => STATEMENT.map((part) => (typeof part === 'string' ? esc(part)
   : `<b class="blank ${(e?.[part.key] || '').trim() ? '' : 'empty'}">${esc((e?.[part.key] || '').trim() || part.ph)}</b>`)).join('');
 
+// Labels of checks(): the self-checks come from SELF_CHECKS (already in the device language), the two automatic
+// checks (contacts, statement) are translated here.
+const checkLabel = (c) => (c.self ? c.label : t(c.label));
+const checkDetail = (c) => (c.self ? c.detail : c.key === 'contacts'
+  ? c.detail.replace(/(\d+) traps?/, (m, n) => t(n === '1' ? '{n} trap' : '{n} traps', { n })) : t(c.detail));
 export const checkChips = (esc, list, withDetail = false) => `<div class="checks">${list.map((c) =>
-  `<span class="check ${c.ok ? 'ok' : c.flag ? 'flag' : 'miss'}" title="${esc(c.detail)}"><i class="fa-solid fa-${c.ok ? 'circle-check' : c.flag ? 'triangle-exclamation' : 'circle-xmark'}"></i> ${esc(c.label)}${withDetail ? ` <small>${esc(c.detail)}</small>` : ''}</span>`).join('')}</div>`;
+  `<span class="check ${c.ok ? 'ok' : c.flag ? 'flag' : 'miss'}" title="${esc(checkDetail(c))}"><i class="fa-solid fa-${c.ok ? 'circle-check' : c.flag ? 'triangle-exclamation' : 'circle-xmark'}"></i> ${esc(checkLabel(c))}${withDetail ? ` <small>${esc(checkDetail(c))}</small>` : ''}</span>`).join('')}</div>`;
 
 export const logTable = (esc, e, cls = '') => `<div class="log-row ${cls}">${FIELDS.map((f) =>
   `<div class="log-cell"><div class="log-head"><i class="fa-solid fa-${f.icon}"></i> ${esc(f.label)}</div><div class="log-text">${esc(e?.[f.key] || '') || '<span class="muted">–</span>'}</div></div>`).join('')}</div>`;
@@ -60,32 +66,32 @@ export function createLog(ctx) {
   function head(kicker) {
     return `<div class="q-head"><div><div class="kicker"><i class="fa-solid fa-clipboard-list"></i>${kicker}</div>
       <h1 class="case-title">${esc(CASE.title)}</h1></div>
-      <span class="pill"><i class="fa-solid fa-clipboard-list"></i> LO4 Log · LO3 Escalate</span></div>`;
+      <span class="pill"><i class="fa-solid fa-clipboard-list"></i> ${t('LO4 Log · LO3 Escalate')}</span></div>`;
   }
 
   const taskList = (now) => `<ol class="task-list">
-      <li class="${now === 'plan' ? 'now' : ''}"><b>1</b><span><b>Part 1 · ${PLAN_MINUTES} min · on the phone</b><br><span class="muted">Who must be contacted now? · fill in the holding statement</span></span></li>
-      <li class="${now === 'log' ? 'now' : ''}"><b>2</b><span><b>Part 2 · ${LOG_MINUTES} min · on the paper sheet</b><br><span class="muted">New facts arrive one by one: decide what to log in Part B (date & time · logged by · what happened & evidence · affected · actions & who was called)</span></span></li>
-      <li class="${now === 'check' ? 'now' : ''}"><b>3</b><span><b>Check · on the phone</b><br><span class="muted">Compare your sheet with the model log and tick what it has</span></span></li></ol>`;
+      <li class="${now === 'plan' ? 'now' : ''}"><b>1</b><span><b>${t('Part 1 · {n} min · on the phone', { n: PLAN_MINUTES })}</b><br><span class="muted">${t('Who must be contacted now? · fill in the holding statement')}</span></span></li>
+      <li class="${now === 'log' ? 'now' : ''}"><b>2</b><span><b>${t('Part 2 · {n} min · on the paper sheet', { n: LOG_MINUTES })}</b><br><span class="muted">${t('New facts arrive one by one: decide what to log in Part B (date & time · logged by · what happened & evidence · affected · actions & who was called)')}</span></span></li>
+      <li class="${now === 'check' ? 'now' : ''}"><b>3</b><span><b>${t('Check · on the phone')}</b><br><span class="muted">${t('Compare your sheet with the model log and tick what it has')}</span></span></li></ol>`;
 
   function buildBrief() {
     $('#main').innerHTML = `
-      ${head(`Game 2 · ${esc(CASE.ngo)} · ${esc(CASE.day)}`)}
+      ${head(`${t('Game 2')} · ${esc(CASE.ngo)} · ${esc(CASE.day)}`)}
       <section class="case-layout">
         <div class="brief-box card">
-          <p class="case-role" style="font-size:1.1em">You are the <b>admin volunteer</b> of ${esc(CASE.ngo)}. Something is wrong with the Treasurer's mailbox.</p>
-          <div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>Take the printed take-home sheet</b><br><span class="muted">Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.</span></div></div>
-          <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>Work in pairs</b><br><span class="muted">One phone and one sheet per pair is enough.</span></div></div>
+          <p class="case-role" style="font-size:1.1em">${t("You are the <b>admin volunteer</b> of {ngo}. Something is wrong with the Treasurer's mailbox.", { ngo: esc(CASE.ngo) })}</p>
+          <div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>${t('Take the printed take-home sheet')}</b><br><span class="muted">${t('Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.')}</span></div></div>
+          <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>${t('Work in pairs')}</b><br><span class="muted">${t('One phone and one sheet per pair is enough.')}</span></div></div>
         </div>
-        <aside class="card task-card"><h3><i class="fa-solid fa-list-ol"></i> ${PLAN_MINUTES + LOG_MINUTES} minutes in 3 steps</h3>${taskList()}
-          <p class="muted"><i class="fa-solid fa-triangle-exclamation"></i> Facts and exact times only. Never passwords, guesses or blame.</p></aside>
+        <aside class="card task-card"><h3><i class="fa-solid fa-list-ol"></i> ${t('{n} minutes in 3 steps', { n: PLAN_MINUTES + LOG_MINUTES })}</h3>${taskList()}
+          <p class="muted"><i class="fa-solid fa-triangle-exclamation"></i> ${t('Facts and exact times only. Never passwords, guesses or blame.')}</p></aside>
       </section>`;
-    setActions([['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost'], ['lWrite', `Start part 1 (${PLAN_MINUTES} min) <i class="fa-solid fa-phone-volume"></i>`, 'alert']]);
+    setActions([['menu', `<i class="fa-solid fa-table-cells-large"></i> ${t('Menu')}`, 'ghost'], ['lWrite', `${t('Start part 1 ({n} min)', { n: PLAN_MINUTES })} <i class="fa-solid fa-phone-volume"></i>`, 'alert']]);
   }
 
   function counters(label) {
     return `<div class="write-count"><div><span class="count" id="done">0</span><span class="muted"> ${label}</span></div>
-      <div><span class="muted"><span id="joined">0</span> joined</span></div></div>
+      <div><span class="muted">${t('{n} joined', { n: '<span id="joined">0</span>' })}</span></div></div>
       <div class="answered-avatars" id="writers"></div>`;
   }
 
@@ -96,18 +102,18 @@ export function createLog(ctx) {
     const plan = step === 'plan';
     const minutes = plan ? PLAN_MINUTES : LOG_MINUTES;
     $('#main').innerHTML = `
-      ${head(`Game 2 · ${plan ? `part 1 · who to call & holding statement` : 'part 2 · log the facts on your paper sheet'} · ${esc(CASE.day)}`)}
+      ${head(`${t('Game 2')} · ${plan ? t('part 1 · who to call & holding statement') : t('part 2 · log the facts on your paper sheet')} · ${esc(CASE.day)}`)}
       <section class="case-layout">
         <div><p class="case-role">${esc(CASE.role)}</p><div id="tl">${caseTimeline(esc, plan ? '' : 'compact', st.shown || START_EVENTS, true)}</div></div>
         <aside class="side">
           <div class="clock" id="clock">${minutes}:00</div>
-          ${counters('pairs answered')}
+          ${counters(t('pairs answered'))}
           ${taskList(step)}
           ${plan ? '' : '<p class="muted" id="nextFact"></p>'}
         </aside>
       </section>`;
-    setActions(plan ? [RESTART, ['lLog', `Part 2: log the facts (${LOG_MINUTES} min) <i class="fa-solid fa-arrow-right"></i>`, 'alert']]
-      : [RESTART, ['lReveal', '<i class="fa-solid fa-forward"></i> Next fact now', 'ghost'], ['lCheck', 'Check the sheets <i class="fa-solid fa-list-check"></i>', 'alert']]);
+    setActions(plan ? [RESTART, ['lLog', `${t('Part 2: log the facts ({n} min)', { n: LOG_MINUTES })} <i class="fa-solid fa-arrow-right"></i>`, 'alert']]
+      : [RESTART, ['lReveal', `<i class="fa-solid fa-forward"></i> ${t('Next fact now')}`, 'ghost'], ['lCheck', `${t('Check the sheets')} <i class="fa-solid fa-list-check"></i>`, 'alert']]);
     const tick = () => {
       const s = state();
       const left = minutes * 60 - Math.floor((Date.now() - s.startedAt) / 1000);
@@ -132,7 +138,7 @@ export function createLog(ctx) {
     const hint = $('#nextFact');
     if (hint) {
       const wait = REVEAL_SECONDS - Math.floor(((Date.now() - (s.revealFrom || s.startedAt)) / 1000) % REVEAL_SECONDS);
-      hint.innerHTML = shown < total ? `<i class="fa-solid fa-hourglass-half"></i> Next fact in ${wait} s` : '<i class="fa-solid fa-check"></i> All the facts are on the screen';
+      hint.innerHTML = shown < total ? `<i class="fa-solid fa-hourglass-half"></i> ${t('Next fact in {n} s', { n: wait })}` : `<i class="fa-solid fa-check"></i> ${t('All the facts are on the screen')}`;
     }
     if (shown >= total) return;
     if (now) {
@@ -143,24 +149,24 @@ export function createLog(ctx) {
 
   function buildCheck() {
     $('#main').innerHTML = `
-      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-list-check"></i>Game 2 · check your sheet · tick on your phone what your log row has</div>
-        <h1 class="case-title">A model log entry</h1></div>
+      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-list-check"></i>${t('Game 2 · check your sheet · tick on your phone what your log row has')}</div>
+        <h1 class="case-title">${t('A model log entry')}</h1></div>
         <span class="pill"><i class="fa-solid fa-clipboard-list"></i> ${esc(CASE.title)}</span></div>
       <section class="review-model">
         ${logTable(esc, MODEL, 'model')}
         <div class="model-grid">
-          <div class="card"><h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--alert)"></i> Not in the log</h3>
-            <p class="muted" style="margin:0">Tom's WhatsApp at 09:25: "probably Claire's fault" is a guess and blame, and the password must never be written down. Only facts and exact times.</p></div>
-          <div class="card">${counters('pairs handed in')}</div>
+          <div class="card"><h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--alert)"></i> ${t('Not in the log')}</h3>
+            <p class="muted" style="margin:0">${t('Tom\'s WhatsApp at 09:25: "probably Claire\'s fault" is a guess and blame, and the password must never be written down. Only facts and exact times.')}</p></div>
+          <div class="card">${counters(t('pairs handed in'))}</div>
         </div></section>`;
-    setActions([RESTART, ['lClose', 'Close and see the results <i class="fa-solid fa-lock"></i>', 'alert']]);
+    setActions([RESTART, ['lClose', `${t('Close and see the results')} <i class="fa-solid fa-lock"></i>`, 'alert']]);
     update();
   }
 
   function entryCard(x, i) {
     const list = checks(x.e);
     return `<button class="entry card" data-entry="${i}">
-      <div class="entry-head"><b>Entry ${i + 1}</b><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
+      <div class="entry-head"><b>${t('Entry {n}', { n: i + 1 })}</b><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
       ${contactList(esc, x.e.contacts || '')}
       <p class="statement small">“${statementText(esc, x.e)}”</p>
       ${checkChips(esc, list)}</button>`;
@@ -171,11 +177,11 @@ export function createLog(ctx) {
     let body;
     if (view === 'model') {
       body = `<section class="review-model">
-        <h2><i class="fa-solid fa-star" style="color:var(--amber)"></i> A model log entry</h2>
+        <h2><i class="fa-solid fa-star" style="color:var(--amber)"></i> ${t('A model log entry')}</h2>
         ${logTable(esc, MODEL, 'model')}
         <div class="model-grid">
-          <div class="card"><h3>Who must be contacted now</h3>${contactList(esc, RIGHT_CONTACTS)}<p class="muted">${esc(MODEL_NEXT)}</p></div>
-          <div class="card"><h3>Holding statement</h3><p class="statement">“${statementText(esc, MODEL)}”</p></div>
+          <div class="card"><h3>${t('Who must be contacted now')}</h3>${contactList(esc, RIGHT_CONTACTS)}<p class="muted">${esc(t(MODEL_NEXT))}</p></div>
+          <div class="card"><h3>${t('Holding statement')}</h3><p class="statement">“${statementText(esc, MODEL)}”</p></div>
         </div></section>`;
     } else if (view === 'stats') {
       const n = list.length;
@@ -186,45 +192,45 @@ export function createLog(ctx) {
       const avg = n ? list.reduce((s, x) => s + scoreOf(x.e), 0) / n : 0;
       const tmax = Math.max(1, ...traps.map((t) => t[1]), ...missed.map((t) => t[1]));
       body = `<section class="summary log-stats">
-        <div class="card"><h3 style="margin-bottom:.4em">Entries that pass each check</h3>
-          ${rows.map(({ c, rate }) => `<div class="lo-row ${n && rate < 0.6 ? 'weak' : ''}"><span class="lo-icon"><i class="fa-solid fa-${c.flag ? 'triangle-exclamation' : 'circle-check'}"></i></span><b>${esc(c.label)}</b>
+        <div class="card"><h3 style="margin-bottom:.4em">${t('Entries that pass each check')}</h3>
+          ${rows.map(({ c, rate }) => `<div class="lo-row ${n && rate < 0.6 ? 'weak' : ''}"><span class="lo-icon"><i class="fa-solid fa-${c.flag ? 'triangle-exclamation' : 'circle-check'}"></i></span><b>${esc(checkLabel(c))}</b>
             <div class="bar"><i class="fill" data-w="${Math.round(rate * 100)}"></i></div><span class="bar-num">${Math.round(rate * 100)}%</span></div>`).join('')}</div>
         <div style="display:flex;flex-direction:column;gap:1.2em">
           <div class="card" style="display:flex;align-items:center;gap:1.2em">
             <div class="gauge" style="--p:${avg / MAX_SCORE}"><div><b>${avg.toFixed(1)}</b><small>/ ${MAX_SCORE}</small></div></div>
-            <div><h3>Average score</h3><div class="muted">${n} entr${n === 1 ? 'y' : 'ies'}</div></div></div>
-          <div class="card"><h3 style="margin-bottom:.3em"><i class="fa-solid fa-phone-slash" style="color:var(--alert)"></i> Contacts forgotten</h3>
+            <div><h3>${t('Average score')}</h3><div class="muted">${t(n === 1 ? '{n} entry' : '{n} entries', { n })}</div></div></div>
+          <div class="card"><h3 style="margin-bottom:.3em"><i class="fa-solid fa-phone-slash" style="color:var(--alert)"></i> ${t('Contacts forgotten')}</h3>
             ${missed.map(([name, k]) => `<div class="trap-row"><span>${esc(name)}</span><div class="bar"><i class="fill" data-w="${(k / tmax) * 100}"></i></div><b>${k}</b></div>`).join('')}
-            <h3 style="margin:.6em 0 .3em"><i class="fa-solid fa-gas-pump" style="color:var(--alert)"></i> Trap contacts ticked</h3>
+            <h3 style="margin:.6em 0 .3em"><i class="fa-solid fa-gas-pump" style="color:var(--alert)"></i> ${t('Trap contacts ticked')}</h3>
             ${traps.map(([name, k]) => `<div class="trap-row"><span>${esc(name)}</span><div class="bar"><i class="fill" data-w="${(k / tmax) * 100}"></i></div><b>${k}</b></div>`).join('')}</div>
         </div></section>`;
     } else if (focus != null && list[focus]) {
       const x = list[focus];
       body = `<section class="review-focus">
-        <div class="entry-head big"><h2>Entry ${focus + 1}</h2><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
+        <div class="entry-head big"><h2>${t('Entry {n}', { n: focus + 1 })}</h2><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
         <div class="model-grid">
-          <div class="card"><h3>Contacts ticked</h3>${contactList(esc, x.e.contacts || '')}</div>
-          <div class="card"><h3>Holding statement</h3><p class="statement">“${statementText(esc, x.e)}”</p></div>
+          <div class="card"><h3>${t('Contacts ticked')}</h3>${contactList(esc, x.e.contacts || '')}</div>
+          <div class="card"><h3>${t('Holding statement')}</h3><p class="statement">“${statementText(esc, x.e)}”</p></div>
         </div>
-        <h3 style="margin:.2em 0 0">Their paper log row: self-check</h3>
+        <h3 style="margin:.2em 0 0">${t('Their paper log row: self-check')}</h3>
         ${checkChips(esc, checks(x.e), true)}</section>`;
     } else {
       body = list.length ? `<section class="entries">${list.map(entryCard).join('')}</section>`
-        : '<div class="card"><h3>No entries yet</h3><p class="muted">Nobody has written anything. Use the model log to discuss the case.</p></div>';
+        : `<div class="card"><h3>${t('No entries yet')}</h3><p class="muted">${t('Nobody has written anything. Use the model log to discuss the case.')}</p></div>`;
     }
     const n = list.length;
     $('#main').innerHTML = `
-      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-magnifying-glass"></i>Game 2 · review · ${n} entr${n === 1 ? 'y' : 'ies'} · anonymous</div>
-        <h1 class="case-title">${view === 'model' ? 'What a good log looks like' : view === 'stats' ? 'How the room did' : focus != null ? 'One entry, up close' : 'Your log entries'}</h1></div>
+      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-magnifying-glass"></i>${t('Game 2')} · ${t('review')} · ${t(n === 1 ? '{n} entry' : '{n} entries', { n })} · ${t('anonymous')}</div>
+        <h1 class="case-title">${view === 'model' ? t('What a good log looks like') : view === 'stats' ? t('How the room did') : focus != null ? t('One entry, up close') : t('Your log entries')}</h1></div>
         <span class="pill"><i class="fa-solid fa-clipboard-list"></i> ${esc(CASE.title)}</span></div>
       ${body}`;
     grow();
     const tab = (id, label, on) => [id, label, on ? '' : 'ghost'];
     setActions([RESTART,
-      tab('lEntries', focus != null ? '<i class="fa-solid fa-arrow-left"></i> All entries' : '<i class="fa-solid fa-table-cells"></i> Entries', view === 'entries' && focus == null),
-      tab('lModel', '<i class="fa-solid fa-star"></i> Model log', view === 'model'),
-      tab('lStats', '<i class="fa-solid fa-chart-simple"></i> Results', view === 'stats'),
-      ['lCsv', '<i class="fa-solid fa-download"></i> CSV', 'ghost'], ['menu', '<i class="fa-solid fa-table-cells-large"></i> Menu', 'ghost']]);
+      tab('lEntries', focus != null ? `<i class="fa-solid fa-arrow-left"></i> ${t('All entries')}` : `<i class="fa-solid fa-table-cells"></i> ${t('Entries')}`, view === 'entries' && focus == null),
+      tab('lModel', `<i class="fa-solid fa-star"></i> ${t('Model log')}`, view === 'model'),
+      tab('lStats', `<i class="fa-solid fa-chart-simple"></i> ${t('Results')}`, view === 'stats'),
+      ['lCsv', '<i class="fa-solid fa-download"></i> CSV', 'ghost'], ['menu', `<i class="fa-solid fa-table-cells-large"></i> ${t('Menu')}`, 'ghost']]);
   }
 
   function update() {
@@ -263,6 +269,8 @@ export function createLog(ctx) {
 
   return {
     build() { view = 'entries'; focus = null; build(); },
+    /** Same screen again (e.g. after a language change), keeping the review tab and the entry shown big. */
+    rebuild() { build(); },
     update,
     stop() { clearInterval(loop); },
   };

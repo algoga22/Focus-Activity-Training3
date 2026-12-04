@@ -1,3 +1,4 @@
+// French version of the texts: i18n-fr-data.js (same shape). Change both when you edit a text.
 // Challenge 4 – "Write the log": the scenario game to practise the incident log (game 2).
 // Single source for the case, the log columns (Part B of the take-home sheet), the contacts, the holding statement,
 // the checks and the model answer. Icons: Font Awesome 6 (free, solid) names.
@@ -100,7 +101,7 @@ export function checks(e = {}) {
   return [
     ...SELF_CHECKS.map((c) => ({ key: c.key, label: c.label, detail: c.q, ok: self.includes(c.l), flag: c.flag, self: true })),
     { key: 'contacts', label: 'Right contacts', detail: `${right} / ${RIGHT_CONTACTS.length}${traps.length ? ` · ${traps.length} trap${traps.length > 1 ? 's' : ''}` : ''}`, ok: right === RIGHT_CONTACTS.length && !traps.length },
-    { key: 'statement', label: 'Holding statement', detail: 'helper named + update time', ok: !!(e.s1 || '').trim() && /circl|\bit\b|bank|police|provider|special|expert|support|authorit|cnpd|technician/i.test(e.s2 || '') && /\d|monday|tuesday|wednesday|thursday|friday|tomorrow|today/i.test(e.s3 || '') },
+    { key: 'statement', label: 'Holding statement', detail: 'helper named + update time', ok: !!(e.s1 || '').trim() && /circl|\bit\b|bank|banque|police|provider|prestataire|informati|special|spécialist|expert|support|authorit|autorit|cnpd|technic|technicien/i.test(e.s2 || '') && /\d|monday|tuesday|wednesday|thursday|friday|tomorrow|today|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain|aujourd/i.test(e.s3 || '') },
   ];
 }
 export const scoreOf = (e) => checks(e).filter((c) => c.ok).length;

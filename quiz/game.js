@@ -1,3 +1,4 @@
+// French version of the texts: i18n-fr-data.js (same shape). Change both when you edit a text.
 // Challenge 3 – "Put out the fire": the voting game to learn the 5 first-hour steps. Single source for the rooms,
 // the phases, the answer key and the fire rules. Icons: Font Awesome 6 (free, solid) names.
 //

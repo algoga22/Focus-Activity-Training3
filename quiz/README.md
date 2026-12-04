@@ -80,6 +80,15 @@ The config values in `firebase-config.js` are public by design; the [rules](data
 
 **The rules changed for game 2** (`logs` part, and the new `self` field for the self-check of the paper log). After pulling this version, paste [`database.rules.json`](database.rules.json) again in **Realtime Database → Rules → Publish** (or `npx firebase-tools deploy --only database`). Without it, the phones cannot save their log entries (demo mode works without it).
 
+## English / French
+
+Every screen has an **EN | FR** switch in its top bar. The language is chosen **on each device**: a participant can play in French while the main screen and the other phones stay in English. The choice is remembered on that device, and switching re-draws the current screen at once (typed text is kept). Answers are stored as letters, so the language never changes the data, the scores or the comparisons.
+
+- Screens: the English text is the key, wrapped in `t()` ([`i18n.js`](i18n.js)). French: [`i18n-fr-host.js`](i18n-fr-host.js) (trainer screens), [`i18n-fr-play.js`](i18n-fr-play.js) (phones and game 2 screens).
+- Questions, game 1 and the game 2 case: [`i18n-fr-data.js`](i18n-fr-data.js), same shape as `questions.js`, `game.js` and `log.js`. **When you change a question or a fact, change it in both places.**
+- To find untranslated texts: switch to FR, go through the screens, then type `__i18nMissing` in the browser console.
+- The take-home desk sheet (PDF), its page and the demo videos are in English only.
+
 ## Take-home desk sheet
 
 Page with a preview and a download button: <https://algoga22.github.io/Focus-Activity-Training3/desk-sheet/> ([`desk-sheet/`](desk-sheet/index.html)). The phones link to it from the waiting screen (between activities). It is the *Luxembourg NGO Cyber Reflex Desk Sheet*, the same sheet that is printed for game 2: the PDF is in [`downloads/`](downloads/Luxembourg-NGO-Cyber-Reflex-Desk-Sheet.pdf) and the preview images are `desk-sheet/page-1.jpg` to `page-3.jpg`. To update it, replace the PDF (same name) and render its pages again as images.

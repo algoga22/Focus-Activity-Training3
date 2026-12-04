@@ -1,3 +1,4 @@
+// French version of the texts: i18n-fr-data.js (same shape). Change both when you edit a text.
 // Challenge 2 – diagnostic quiz (the 5 questions of the joint training plan, one per learning outcome; LO2 has two). Single source for the questions, the answer key and the scoring.
 // Keep in sync with 02-learner-assessment/README.md. Icons: Font Awesome 6 (free, solid) names.
 
