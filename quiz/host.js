@@ -219,7 +219,7 @@ function buildMenu() {
         <span class="mc-icon"><i class="fa-solid fa-clipboard-list"></i></span>
         <span class="kicker">${t('Game 2 · Challenge 4 · minutes 35–47')}</span>
         <h2>${t('{title}: {case}', { title: esc(t(LOG_TITLE)), case: esc(CASE.title.toLowerCase()) })}</h2>
-        <span class="muted">${t('Pick the contacts and draft the holding statement · log the facts on the paper sheet as they arrive · {n} min in pairs', { n: WRITE_MINUTES })}</span>
+        <span class="muted">${t('Pick the contacts and draft the holding statement · log the facts on the paper sheet as they arrive · {n} min, one entry each', { n: WRITE_MINUTES })}</span>
         ${done('log')}<span class="go">${t('Open game 2')} <i class="fa-solid fa-arrow-right"></i></span>
       </button>
       <button class="menu-card after" data-act="pickAfter">
@@ -285,13 +285,13 @@ function buildLogLobby() {
           <button type="button" data-act="lPaper" class="${online ? '' : 'on'}" aria-pressed="${!online}"><i class="fa-solid fa-file-pen"></i> ${t('Paper sheet (in the room)')}</button>
           <button type="button" data-act="lOnline" class="${online ? 'on' : ''}" aria-pressed="${online}"><i class="fa-solid fa-laptop"></i> ${t('On the website (online)')}</button></div>
         <div class="steps">
-          <span class="step"><b>1</b> ${online ? t('One entry each: a computer is best, a phone works too') : t('Work in pairs: one phone per pair')}</span>
+          <span class="step"><b>1</b> ${online ? t('One entry each: a computer is best, a phone works too') : t('One entry each: your phone and your own sheet')}</span>
           <span class="step"><b>2</b> ${t("Already joined? You're in. New? Scan the QR code")}</span>
         </div>
         <div class="code-box"><span class="muted">${t('or go to {url} and enter the PIN', { url: `<span class="url">${esc(shortUrl)}</span>` })}</span><span class="code">${code}</span></div>
         <div class="crew">
           <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${online ? t('responders ready · {n} minutes · type your log on the website · then we review together, anonymously', { n: WRITE_MINUTES })
-            : t('responders ready · {n} minutes in pairs · take the printed take-home sheet · then we review together, anonymously', { n: WRITE_MINUTES })}</span></div>
+            : t('responders ready · {n} minutes · one entry each · take the printed take-home sheet · then we review together, anonymously', { n: WRITE_MINUTES })}</span></div>
           <div class="players" id="players"></div>
         </div>
       </div>

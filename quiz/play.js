@@ -322,7 +322,7 @@ function gameReveal(me) {
 
 // ---------------------------------------------------------------- game 2 "Write the log"
 // Part 1 (state.step 'plan'): contacts + holding statement on the phone. Part 2 ('log'): the facts arrive one by
-// one and the pair writes the log row on the paper sheet. Check ('check'): self-check of the paper row vs the model.
+// one and each participant writes the log row on the paper sheet. Check ('check'): self-check of the paper row vs the model.
 function logView(me) {
   const s = room.state;
   const online = !!room.logOnline;
@@ -334,7 +334,7 @@ function logView(me) {
         <div class="rules phone">
           ${online ? `<span><i class="fa-solid fa-laptop"></i> ${t('Best on a <b>computer</b>: you will type the log here (a phone works too)')}</span>
           <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and fill in the <b>holding statement</b>, then <b>type the log</b> as the facts arrive')}</span>`
-    : `<span><i class="fa-solid fa-user-group"></i> ${t('Work <b>in pairs</b>: one phone per pair is enough')}</span>
+    : `<span><i class="fa-solid fa-user"></i> ${t('Work <b>on your own</b>: one entry each, on your phone')}</span>
           <span><i class="fa-solid fa-file-pen"></i> ${t('Take the <b>printed take-home sheet</b> and a pen')}</span>
           <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and fill in the <b>holding statement</b>, then <b>log the facts</b> on paper')}</span>`}</div>
         ${waiting()}</div>${foot()}`;

@@ -3,12 +3,12 @@
 // Single source for the case, the log columns (Part B of the take-home sheet), the contacts, the holding statement,
 // the checks and the model answer. Icons: Font Awesome 6 (free, solid) names.
 //
-// In pairs, one phone and one printed take-home sheet per pair, in three steps:
+// Individually (one entry each), with a phone and the printed take-home sheet, in three steps:
 //   1. Part 1 (PLAN_MINUTES): the screen shows the first START_EVENTS facts. On the phone: tick who must be
 //      contacted now and fill in the holding statement.
 //   2. Part 2 (LOG_MINUTES): the other facts appear on the screen one by one (every REVEAL_SECONDS), with a noise
-//      message. The pair decides what to log and writes the log row ON THE PAPER SHEET (Part B).
-//   3. Check: the model log on the screen; on the phone each pair ticks what its paper row has (self-check).
+//      message. Each participant decides what to log and writes the log row ON THE PAPER SHEET (Part B).
+//   3. Check: the model log on the screen; on the phone each participant ticks what their paper row has (self-check).
 // Online session (room.logOnline, chosen by the trainer in the lobby): in part 2 the log row is typed on the website
 // (the FIELDS below) instead of the paper sheet; the self-check and the review then show the typed row.
 // Then the trainer screen shows the entries anonymously, with the checks, the model and the class results.
@@ -80,8 +80,8 @@ export const MODEL = {
 export const MODEL_NEXT = 'Next (Director): IT secures the mailbox · bank fraud desk now · police report · CIRCL · CNPD notice within 72 h · one spokesperson.';
 
 // ---------------------------------------------------------------- checks
-// The log row is on paper, so its 7 checks are a self-check: each pair compares its sheet with the model and
-// ticks what it has (letters stored in entry.self). Contacts and statement are checked automatically.
+// The log row is on paper, so its 7 checks are a self-check: each participant compares their sheet with the model
+// and ticks what they have (letters stored in entry.self). Contacts and statement are checked automatically.
 export const SELF_CHECKS = [
   { l: 'T', key: 'times', label: 'Exact times', q: 'At least 3 exact times (e.g. 08:50, 09:05, 09:18)' },
   { l: 'F', key: 'facts', label: 'Key facts', q: 'The key facts: the 08:50 email, €4,200 to a new IBAN, donors.xlsx attached, Claire did not send it, the fake "Microsoft 365" page' },

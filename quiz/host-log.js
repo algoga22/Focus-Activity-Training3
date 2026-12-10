@@ -90,7 +90,7 @@ export function createLog(ctx) {
           ${online() ? `<div class="sheet-hint"><i class="fa-solid fa-laptop"></i><div><b>${t('Type the log on the website')}</b><br><span class="muted">${t('Open the link on your computer if you can (a phone works too). Everything is saved as you type.')}</span></div></div>
           <div class="sheet-hint"><i class="fa-solid fa-file-pdf"></i><div><b>${t('One entry each')}</b><br><span class="muted">${t('The desk sheet (PDF) has the same incident log table: download it at the end, to keep.')}</span></div></div>`
     : `<div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>${t('Take the printed take-home sheet')}</b><br><span class="muted">${t('Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.')}</span></div></div>
-          <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>${t('Work in pairs')}</b><br><span class="muted">${t('One phone and one sheet per pair is enough.')}</span></div></div>`}
+          <div class="sheet-hint"><i class="fa-solid fa-user"></i><div><b>${t('One entry each')}</b><br><span class="muted">${t('Everyone works on their own: their phone and their own sheet.')}</span></div></div>`}
         </div>
         <aside class="card task-card"><h3><i class="fa-solid fa-list-ol"></i> ${t('{n} minutes in 3 steps', { n: PLAN_MINUTES + LOG_MINUTES })}</h3>${taskList()}
           <p class="muted"><i class="fa-solid fa-triangle-exclamation"></i> ${t('Facts and exact times only. Never passwords, guesses or blame.')}</p></aside>
@@ -116,7 +116,7 @@ export function createLog(ctx) {
         <div><p class="case-role">${esc(CASE.role)}</p><div id="tl">${caseTimeline(esc, plan ? '' : 'compact', st.shown || START_EVENTS, true)}</div></div>
         <aside class="side">
           <div class="clock" id="clock">${minutes}:00</div>
-          ${counters(online() ? t('entries started') : t('pairs answered'))}
+          ${counters(t('entries started'))}
           ${taskList(step)}
           ${plan ? '' : '<p class="muted" id="nextFact"></p>'}
         </aside>
@@ -166,7 +166,7 @@ export function createLog(ctx) {
         <div class="model-grid">
           <div class="card"><h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--alert)"></i> ${t('Not in the log')}</h3>
             <p class="muted" style="margin:0">${t('Tom\'s WhatsApp at 09:25: "probably Claire\'s fault" is a guess and blame, and the password must never be written down. Only facts and exact times.')}</p></div>
-          <div class="card">${counters(online() ? t('entries handed in') : t('pairs handed in'))}</div>
+          <div class="card">${counters(t('entries handed in'))}</div>
         </div></section>`;
     setActions([RESTART, ['lClose', `${t('Close and see the results')} <i class="fa-solid fa-lock"></i>`, 'alert']]);
     update();
