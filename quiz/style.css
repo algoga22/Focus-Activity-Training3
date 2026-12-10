@@ -132,6 +132,9 @@ button { font: inherit; cursor: pointer; border: 0; color: inherit; }
 .bar .label { position: absolute; inset: 0; display: flex; align-items: center; gap: .6em; padding: 0 .9em; font-size: .85em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-row.correct .bar { box-shadow: 0 0 0 3px var(--good), 0 0 20px rgba(52, 199, 123, .35); }
 .bar-row.dim { opacity: .35; }
+/* game 1 reveal: the options are long and close to each other, so they wrap instead of being cut */
+.game-bars .bar { height: auto; min-height: 2.6em; }
+.game-bars .bar .label { position: relative; inset: auto; white-space: normal; padding: .5em .9em; line-height: 1.28; }
 .bar-num { font-family: var(--head); font-weight: 800; font-size: 1.2em; }
 .tick { color: var(--good); }
 

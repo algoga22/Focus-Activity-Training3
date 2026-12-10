@@ -190,7 +190,7 @@ export function createGame(ctx) {
       ${head(s, ` · ${t(tl.answered === 1 ? '{n} answer' : '{n} answers', { n: tl.answered })}`)}
       <section class="q-layout">
         <div><h1 class="question">${esc(st.text)}</h1>
-          <div class="bars">${Object.entries(st.options).map(([l, o]) => {
+          <div class="bars game-bars">${Object.entries(st.options).map(([l, o]) => {
             const good = l === st.good;
             return `<div class="bar-row opt-${l} ${good ? 'correct' : 'trap'}"><span class="letter">${l}</span>
               <div class="bar"><i class="fill" data-w="${(tl.counts[l] / max) * 100}"></i>
