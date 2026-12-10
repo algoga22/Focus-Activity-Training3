@@ -9,6 +9,8 @@
 //   2. Part 2 (LOG_MINUTES): the other facts appear on the screen one by one (every REVEAL_SECONDS), with a noise
 //      message. The pair decides what to log and writes the log row ON THE PAPER SHEET (Part B).
 //   3. Check: the model log on the screen; on the phone each pair ticks what its paper row has (self-check).
+// Online session (room.logOnline, chosen by the trainer in the lobby): in part 2 the log row is typed on the website
+// (the FIELDS below) instead of the paper sheet; the self-check and the review then show the typed row.
 // Then the trainer screen shows the entries anonymously, with the checks, the model and the class results.
 
 export const LOG_TITLE = 'Write the log';
@@ -90,7 +92,9 @@ export const SELF_CHECKS = [
   { l: 'G', key: 'guess', label: 'No guesses or blame', q: 'No guesses or blame ("probably", "her fault"…): facts only', flag: true },
 ];
 
-export const isEmpty = (e) => !e || (!STATEMENT_KEYS.some((k) => (e[k] || '').trim()) && !e.contacts && !e.self);
+export const isEmpty = (e) => !e || (![...STATEMENT_KEYS, ...FIELDS.map((f) => f.key)].some((k) => (e[k] || '').trim()) && !e.contacts && !e.self);
+/** The log row was typed on the website (online session) rather than written on paper. */
+export const hasRow = (e) => !!e && FIELDS.some((f) => (e[f.key] || '').trim());
 
 /** Checks of one entry: the 7 self-checks of the paper log row, then the contacts and the holding statement. */
 export function checks(e = {}) {

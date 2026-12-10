@@ -83,6 +83,8 @@ const actions = {
   pickQuiz: () => be.setMode(code, 'quiz'),
   pickGame: () => be.setMode(code, 'game'),
   pickLog: () => be.setMode(code, 'log'),
+  lPaper: () => be.setLogOnline(code, false),
+  lOnline: () => be.setLogOnline(code, true),
   pickAfter: () => be.setMode(code, AFTER),
   menu: () => be.setMode(code, null),
   start: async () => { if (await clearIfPlayed()) setState({ phase: 'question', q: 0, qKey: kq(QUESTIONS[0]), startedAt: Date.now() }); },
@@ -231,7 +233,7 @@ function buildMenu() {
     <p class="muted"><i class="fa-solid fa-circle-info"></i> ${t("Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data.")} · <a href="demos/" target="_blank"><i class="fa-solid fa-circle-play"></i> ${t('Watch the demo videos')}</a></p>`;
   setActions([]);
 }
-$('#main').addEventListener('click', (e) => { const b = e.target.closest('.menu-card[data-act]'); if (b) actions[b.dataset.act]?.(); });
+$('#main').addEventListener('click', (e) => { const b = e.target.closest('.menu-card[data-act], .format-pick [data-act]'); if (b) actions[b.dataset.act]?.(); });
 
 function buildLobby() {
   if (room.mode === 'log') return buildLogLobby();
@@ -265,6 +267,7 @@ function buildLobby() {
 }
 
 function buildLogLobby() {
+  const online = !!room.logOnline;
   const qr = qrcode(0, 'M');
   qr.addData(joinUrl); qr.make();
   $('#main').innerHTML = `
@@ -275,15 +278,20 @@ function buildLogLobby() {
         <h1>${t('Write the <span>incident log</span>')}</h1>
         <div class="rules">
           <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and draft the <b>holding statement</b>')}</span>
-          <span><i class="fa-solid fa-file-pen"></i> ${t('Log the facts <b>on the paper sheet</b> as they arrive')}</span>
-          <span><i class="fa-solid fa-list-check"></i> ${t('<b>Check</b> your sheet against the model')}</span></div>
+          <span><i class="fa-solid fa-${online ? 'keyboard' : 'file-pen'}"></i> ${online ? t('Log the facts <b>on the website</b> as they arrive') : t('Log the facts <b>on the paper sheet</b> as they arrive')}</span>
+          <span><i class="fa-solid fa-list-check"></i> ${online ? t('<b>Check</b> your log row against the model') : t('<b>Check</b> your sheet against the model')}</span></div>
+        <div class="format-pick" role="group" aria-label="${t('Where is the log written?')}">
+          <span class="muted">${t('Where is the log written?')}</span>
+          <button type="button" data-act="lPaper" class="${online ? '' : 'on'}" aria-pressed="${!online}"><i class="fa-solid fa-file-pen"></i> ${t('Paper sheet (in the room)')}</button>
+          <button type="button" data-act="lOnline" class="${online ? 'on' : ''}" aria-pressed="${online}"><i class="fa-solid fa-laptop"></i> ${t('On the website (online)')}</button></div>
         <div class="steps">
-          <span class="step"><b>1</b> ${t('Work in pairs: one phone per pair')}</span>
+          <span class="step"><b>1</b> ${online ? t('One entry each: a computer is best, a phone works too') : t('Work in pairs: one phone per pair')}</span>
           <span class="step"><b>2</b> ${t("Already joined? You're in. New? Scan the QR code")}</span>
         </div>
         <div class="code-box"><span class="muted">${t('or go to {url} and enter the PIN', { url: `<span class="url">${esc(shortUrl)}</span>` })}</span><span class="code">${code}</span></div>
         <div class="crew">
-          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${t('responders ready · {n} minutes in pairs · take the printed take-home sheet · then we review together, anonymously', { n: WRITE_MINUTES })}</span></div>
+          <div class="crew-head"><span class="count" id="count">0</span><span class="muted">${online ? t('responders ready · {n} minutes · type your log on the website · then we review together, anonymously', { n: WRITE_MINUTES })
+            : t('responders ready · {n} minutes in pairs · take the printed take-home sheet · then we review together, anonymously', { n: WRITE_MINUTES })}</span></div>
           <div class="players" id="players"></div>
         </div>
       </div>
@@ -477,7 +485,7 @@ function render(force = false) {
   if (!room) return resetting ? undefined : renderDeleted();
   if (room.hostUid !== be.uid) return renderNotHost();
   const st = room.state || {};
-  const key = `${room.mode}:${st.phase}:${st.q}:${st.round}:${st.step}`;
+  const key = `${room.mode}:${st.phase}:${st.q}:${st.round}:${st.step}:${room.mode === 'log' && !!room.logOnline}`;
   if (force) { viewKey = key; build(); }
   else if (key !== viewKey) { viewKey = key; showCorrect = false; showTable = false; build(); }
   update();

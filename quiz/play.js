@@ -4,7 +4,7 @@ import { SCENES } from './scenes.js?v=__V__';
 import { wordmark, avatar, cyberName, TRAINING, BOOTCAMP } from './brand.js?v=__V__';
 import { ROOMS, PHASES, QUESTION_SECONDS, GAME_TITLE, stepOf, kind, points, liveFire, outcome, resultsOf, leaderboard } from './game.js?v=__V__';
 import { fireMeter, setFire, hackerBubble } from './host-game.js?v=__V__';
-import { LOG_TITLE, CASE, CONTACTS, STATEMENT, MODEL, MODEL_NEXT, START_EVENTS, SELF_CHECKS, checks, scoreOf, MAX_SCORE, RIGHT_CONTACTS, isEmpty } from './log.js?v=__V__';
+import { LOG_TITLE, CASE, CONTACTS, STATEMENT, MODEL, MODEL_NEXT, START_EVENTS, SELF_CHECKS, checks, scoreOf, MAX_SCORE, RIGHT_CONTACTS, isEmpty, hasRow, FIELDS } from './log.js?v=__V__';
 import { caseTimeline, checkChips, logTable, contactList, statementText } from './host-log.js?v=__V__';
 import { t, langSwitch, onLangChange } from './i18n.js?v=__V__';
 
@@ -114,9 +114,10 @@ function onRoom(r) {
   const me = room.players?.[be.uid];
   if (!me) { if (viewKey !== 'nick') { viewKey = 'nick'; askNickname(); } else screen = 'nick'; return; }
   const { phase, q, round, step } = room.state;
-  const key = `${room.mode}:${phase}:${q}:${round}:${step}`;
+  const key = `${room.mode}:${phase}:${q}:${round}:${step}:${room.mode === 'log' && !!room.logOnline}`;
   if (key === viewKey) { if (room.mode === 'log') logFacts(); return; }
   viewKey = key;
+  app.classList.remove('wide');
   clearInterval(loop);
   planKeep = null;
   if (!room.mode) {
@@ -324,25 +325,31 @@ function gameReveal(me) {
 // one and the pair writes the log row on the paper sheet. Check ('check'): self-check of the paper row vs the model.
 function logView(me) {
   const s = room.state;
+  const online = !!room.logOnline;
   const pill = top(nickPill(me));
   if (s.phase === 'lobby') {
     app.innerHTML = `${top(pinPill())}
       <div class="center">${avatar(be.uid, 'xl')}<div class="kicker">${t('Game 2')} · ${esc(t(LOG_TITLE))}</div>
         <h1>${t('Get your pen ready, {nick}!', { nick: esc(me.nick) })}</h1>
         <div class="rules phone">
-          <span><i class="fa-solid fa-user-group"></i> ${t('Work <b>in pairs</b>: one phone per pair is enough')}</span>
+          ${online ? `<span><i class="fa-solid fa-laptop"></i> ${t('Best on a <b>computer</b>: you will type the log here (a phone works too)')}</span>
+          <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and fill in the <b>holding statement</b>, then <b>type the log</b> as the facts arrive')}</span>`
+    : `<span><i class="fa-solid fa-user-group"></i> ${t('Work <b>in pairs</b>: one phone per pair is enough')}</span>
           <span><i class="fa-solid fa-file-pen"></i> ${t('Take the <b>printed take-home sheet</b> and a pen')}</span>
-          <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and fill in the <b>holding statement</b>, then <b>log the facts</b> on paper')}</span></div>
+          <span><i class="fa-solid fa-phone-volume"></i> ${t('Pick <b>who to call</b> and fill in the <b>holding statement</b>, then <b>log the facts</b> on paper')}</span>`}</div>
         ${waiting()}</div>${foot()}`;
   } else if (s.phase === 'brief') {
     app.innerHTML = `${pill}
       <div><div class="kicker"><i class="fa-solid fa-book-open"></i>${t('Game 2')} · ${esc(CASE.day)}</div><h1>${esc(CASE.title)}</h1></div>
       <div class="rules phone">
-        <span><i class="fa-solid fa-phone-volume"></i> ${t('<b>Part 1</b> · on this phone: who to call and the holding statement')}</span>
+        ${online ? `<span><i class="fa-solid fa-phone-volume"></i> ${t('<b>Part 1</b> · here: who to call and the holding statement')}</span>
+        <span><i class="fa-solid fa-keyboard"></i> ${t('<b>Part 2</b> · here: type one log row as the facts arrive')}</span>
+        <span><i class="fa-solid fa-list-check"></i> ${t('<b>Check</b> · compare your log row with the model')}</span>`
+    : `<span><i class="fa-solid fa-phone-volume"></i> ${t('<b>Part 1</b> · on this phone: who to call and the holding statement')}</span>
         <span><i class="fa-solid fa-file-pen"></i> ${t('<b>Part 2</b> · on the paper sheet (Part B): log the facts as they arrive')}</span>
-        <span><i class="fa-solid fa-list-check"></i> ${t('<b>Check</b> · compare your sheet with the model')}</span></div>
+        <span><i class="fa-solid fa-list-check"></i> ${t('<b>Check</b> · compare your sheet with the model')}</span>`}</div>
       <span class="pill"><i class="fa-solid fa-satellite-dish fa-beat-fade"></i> ${t('Part 1 starts soon…')}</span>${foot()}`;
-  } else if (s.phase === 'write' && s.step === 'log') logPaper(pill);
+  } else if (s.phase === 'write' && s.step === 'log') (online ? logTyped : logPaper)(pill);
   else if (s.phase === 'write' && s.step === 'check') logSelfCheck(pill);
   else if (s.phase === 'write') logPlan(pill);
   else if (s.phase === 'review') logReview(pill);
@@ -429,6 +436,35 @@ function logPaper(pill) {
       <br><span class="muted">${t('Facts and exact times only. Never passwords, guesses or blame.')}</span></div></div>
     <div id="facts">${caseTimeline(esc, 'phone', factsShown, true)}</div>${foot()}`;
 }
+/** Part 2 of an online session: the log row is typed here (wide screens: facts on the left, the form on the right). */
+function logTyped(pill) {
+  const entry = planCarry?.entry || myEntry();
+  planCarry = null;
+  factsShown = room.state.shown || START_EVENTS;
+  app.classList.add('wide');
+  const field = (f) => `<label class="log-field"><span><i class="fa-solid fa-${f.icon}"></i> ${esc(f.label)}</span><small class="muted">${esc(f.hint)}</small>
+    <textarea data-k="${f.key}" rows="${f.rows}" maxlength="1200">${esc(entry[f.key] || '')}</textarea></label>`;
+  app.innerHTML = `${pill}
+    <div><div class="kicker"><i class="fa-solid fa-keyboard"></i>${t('Part 2 · type your log row')}</div><h1>${t('Log the facts')}</h1></div>
+    <div class="typed-layout">
+      <div class="typed-facts"><p class="muted" style="margin:0 0 8px">${t('New facts arrive one by one: decide what goes in the log.')}</p>
+        <div id="facts">${caseTimeline(esc, 'phone', factsShown, true)}</div></div>
+      <div class="log-form" id="lf">
+        <div class="sheet-hint phone"><i class="fa-solid fa-clipboard-list"></i><div>${t('<b>One row</b> of the first-hour incident log (Part B of the desk sheet). Saved as you type.')}
+          <br><span class="muted">${t('Facts and exact times only. Never passwords, guesses or blame.')}</span></div></div>
+        ${FIELDS.map(field).join('')}
+        <button type="button" class="btn alert" id="saveRow"><i class="fa-solid fa-check"></i> ${t('Save')}</button>
+        <div id="status" aria-live="polite"></div></div>
+    </div>${foot()}`;
+  const push = logSaver(entry);
+  planKeep = () => { push(true); planCarry = { entry }; };
+  const form = document.getElementById('lf');
+  form.addEventListener('input', (e) => { const k = e.target.dataset?.k; if (!k) return; entry[k] = e.target.value; push(); });
+  form.addEventListener('click', (e) => {
+    if (e.target.closest('#saveRow')) push(true).then(() => logStatus(`<div class="toast"><i class="fa-solid fa-check"></i> ${t('Saved. You can keep editing until the check starts.')}</div>`));
+  });
+}
+
 /** Part 2: a new fact was revealed by the trainer screen. */
 function logFacts() {
   const s = room.state;
@@ -443,9 +479,14 @@ function logFacts() {
 function logSelfCheck(pill) {
   const entry = myEntry();
   entry.self = entry.self || '';
+  const typed = hasRow(entry);
+  if (typed) app.classList.add('wide');
   app.innerHTML = `${pill}<div class="log-form" id="lf">
     <div><div class="kicker"><i class="fa-solid fa-list-check"></i>${t('Check · look at the model on the main screen')}</div><h1>${t('What does your log row have?')}</h1></div>
-    <p class="muted" style="margin:0">${t('Compare your paper sheet with the model and tick what is <b>really</b> there.')}</p>
+    ${typed ? `<details class="case-box" open><summary><i class="fa-solid fa-clipboard-list"></i> ${t('Your log row')}</summary>${logTable(esc, entry, 'mine')}</details>
+    <details class="case-box"><summary><i class="fa-solid fa-star"></i> ${t('The model log')}</summary>${logTable(esc, MODEL, 'model')}</details>
+    <p class="muted" style="margin:0">${t('Compare your log row with the model and tick what is <b>really</b> there.')}</p>`
+    : `<p class="muted" style="margin:0">${t('Compare your paper sheet with the model and tick what is <b>really</b> there.')}</p>`}
     <div class="choices multi contacts-pick self-pick">${SELF_CHECKS.map((c) =>
       `<button type="button" class="choice pick" data-l="${c.l}" aria-pressed="false"><i class="ico fa-solid fa-${c.flag ? 'shield-halved' : 'clipboard-check'}"></i><span><b>${esc(c.label)}</b><br>${esc(c.q)}</span></button>`).join('')}</div>
     <button type="button" class="btn alert" id="handIn">${t('Hand in')} <i class="fa-solid fa-paper-plane"></i></button>
@@ -481,6 +522,7 @@ function logReview(pill) {
       <div class="kicker">${t("Time's up · eyes on the main screen")}</div>
       <h1>${has ? t('Your result: {n} / {max}', { n: scoreOf(e), max: MAX_SCORE }) : t('Nothing handed in')}</h1></div>
     ${has ? checkChips(esc, checks(e), true) : ''}
+    ${hasRow(e) ? `<details class="case-box"><summary><i class="fa-solid fa-clipboard-list"></i> ${t('Your log row')}</summary>${logTable(esc, e, 'phone')}</details>` : ''}
     <details class="case-box" open><summary><i class="fa-solid fa-star"></i> ${t('The model log')}</summary>
       ${logTable(esc, MODEL, 'model phone')}
       <h3>${t('Who must be contacted now')}</h3>${contactList(esc, has ? e.contacts || '' : RIGHT_CONTACTS, has)}

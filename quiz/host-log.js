@@ -2,7 +2,7 @@
 // this module shows the case and runs the three steps of the writing time (state.phase 'write', state.step
 // 'plan' | 'log' | 'check'), then the review: anonymous entries with their checks, the model log and the class results.
 // Part 2 reveals one fact every REVEAL_SECONDS: the host writes state.shown, the phones follow it.
-import { CASE, FIELDS, CONTACTS, RIGHT_CONTACTS, STATEMENT, MODEL, MODEL_NEXT, PLAN_MINUTES, LOG_MINUTES, START_EVENTS, REVEAL_SECONDS, checks, scoreOf, MAX_SCORE, isEmpty } from './log.js?v=__V__';
+import { CASE, FIELDS, CONTACTS, RIGHT_CONTACTS, STATEMENT, MODEL, MODEL_NEXT, PLAN_MINUTES, LOG_MINUTES, START_EVENTS, REVEAL_SECONDS, checks, scoreOf, MAX_SCORE, isEmpty, hasRow } from './log.js?v=__V__';
 import { avatar } from './brand.js?v=__V__';
 import { t } from './i18n.js?v=__V__';
 
@@ -41,6 +41,7 @@ export function createLog(ctx) {
   let view = 'entries';   // review: entries | model | stats
   let focus = null;       // review: index of the entry shown big
   const state = () => getRoom().state;
+  const online = () => !!getRoom().logOnline; // online session: the log row is typed on the website, not on paper
 
   /** Entries of the people still in the room, in join order, without empty ones. */
   const entries = () => {
@@ -71,10 +72,14 @@ export function createLog(ctx) {
       <span class="pill"><i class="fa-solid fa-clipboard-list"></i> ${t('LO4 Log · LO3 Escalate')}</span></div>`;
   }
 
-  const taskList = (now) => `<ol class="task-list">
+  const taskList = (now) => (online() ? `<ol class="task-list">
+      <li class="${now === 'plan' ? 'now' : ''}"><b>1</b><span><b>${t('Part 1 · {n} min · on the website', { n: PLAN_MINUTES })}</b><br><span class="muted">${t('Who must be contacted now? · fill in the holding statement')}</span></span></li>
+      <li class="${now === 'log' ? 'now' : ''}"><b>2</b><span><b>${t('Part 2 · {n} min · on the website', { n: LOG_MINUTES })}</b><br><span class="muted">${t('New facts arrive one by one: decide what to log and type one log row (date & time · logged by · what happened & evidence · affected · actions & who was called)')}</span></span></li>
+      <li class="${now === 'check' ? 'now' : ''}"><b>3</b><span><b>${t('Check · on the website')}</b><br><span class="muted">${t('Compare your log row with the model and tick what it has')}</span></span></li></ol>`
+    : `<ol class="task-list">
       <li class="${now === 'plan' ? 'now' : ''}"><b>1</b><span><b>${t('Part 1 · {n} min · on the phone', { n: PLAN_MINUTES })}</b><br><span class="muted">${t('Who must be contacted now? · fill in the holding statement')}</span></span></li>
       <li class="${now === 'log' ? 'now' : ''}"><b>2</b><span><b>${t('Part 2 · {n} min · on the paper sheet', { n: LOG_MINUTES })}</b><br><span class="muted">${t('New facts arrive one by one: decide what to log in Part B (date & time · logged by · what happened & evidence · affected · actions & who was called)')}</span></span></li>
-      <li class="${now === 'check' ? 'now' : ''}"><b>3</b><span><b>${t('Check · on the phone')}</b><br><span class="muted">${t('Compare your sheet with the model log and tick what it has')}</span></span></li></ol>`;
+      <li class="${now === 'check' ? 'now' : ''}"><b>3</b><span><b>${t('Check · on the phone')}</b><br><span class="muted">${t('Compare your sheet with the model log and tick what it has')}</span></span></li></ol>`);
 
   function buildBrief() {
     $('#main').innerHTML = `
@@ -82,8 +87,10 @@ export function createLog(ctx) {
       <section class="case-layout">
         <div class="brief-box card">
           <p class="case-role" style="font-size:1.1em">${t("{day}, in the morning. You are the <b>admin volunteer</b> of {ngo}. Something is wrong with the Treasurer's mailbox.", { day: esc(CASE.day), ngo: esc(CASE.ngo) })}</p>
-          <div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>${t('Take the printed take-home sheet')}</b><br><span class="muted">${t('Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.')}</span></div></div>
-          <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>${t('Work in pairs')}</b><br><span class="muted">${t('One phone and one sheet per pair is enough.')}</span></div></div>
+          ${online() ? `<div class="sheet-hint"><i class="fa-solid fa-laptop"></i><div><b>${t('Type the log on the website')}</b><br><span class="muted">${t('Open the link on your computer if you can (a phone works too). Everything is saved as you type.')}</span></div></div>
+          <div class="sheet-hint"><i class="fa-solid fa-file-pdf"></i><div><b>${t('One entry each')}</b><br><span class="muted">${t('The desk sheet (PDF) has the same incident log table: download it at the end, to keep.')}</span></div></div>`
+    : `<div class="sheet-hint"><i class="fa-solid fa-file-pen"></i><div><b>${t('Take the printed take-home sheet')}</b><br><span class="muted">${t('Two copies each: one to fill in now, one to keep. Part B on the back is the incident log.')}</span></div></div>
+          <div class="sheet-hint"><i class="fa-solid fa-user-group"></i><div><b>${t('Work in pairs')}</b><br><span class="muted">${t('One phone and one sheet per pair is enough.')}</span></div></div>`}
         </div>
         <aside class="card task-card"><h3><i class="fa-solid fa-list-ol"></i> ${t('{n} minutes in 3 steps', { n: PLAN_MINUTES + LOG_MINUTES })}</h3>${taskList()}
           <p class="muted"><i class="fa-solid fa-triangle-exclamation"></i> ${t('Facts and exact times only. Never passwords, guesses or blame.')}</p></aside>
@@ -104,12 +111,12 @@ export function createLog(ctx) {
     const plan = step === 'plan';
     const minutes = plan ? PLAN_MINUTES : LOG_MINUTES;
     $('#main').innerHTML = `
-      ${head(`${t('Game 2')} · ${plan ? t('part 1 · who to call & holding statement') : t('part 2 · log the facts on your paper sheet')} · ${esc(CASE.day)}`)}
+      ${head(`${t('Game 2')} · ${plan ? t('part 1 · who to call & holding statement') : online() ? t('part 2 · type the log row on the website') : t('part 2 · log the facts on your paper sheet')} · ${esc(CASE.day)}`)}
       <section class="case-layout">
         <div><p class="case-role">${esc(CASE.role)}</p><div id="tl">${caseTimeline(esc, plan ? '' : 'compact', st.shown || START_EVENTS, true)}</div></div>
         <aside class="side">
           <div class="clock" id="clock">${minutes}:00</div>
-          ${counters(t('pairs answered'))}
+          ${counters(online() ? t('entries started') : t('pairs answered'))}
           ${taskList(step)}
           ${plan ? '' : '<p class="muted" id="nextFact"></p>'}
         </aside>
@@ -151,7 +158,7 @@ export function createLog(ctx) {
 
   function buildCheck() {
     $('#main').innerHTML = `
-      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-list-check"></i>${t('Game 2 · check your sheet · tick on your phone what your log row has')}</div>
+      <div class="q-head"><div><div class="kicker"><i class="fa-solid fa-list-check"></i>${online() ? t('Game 2 · check your log row · tick what it has') : t('Game 2 · check your sheet · tick on your phone what your log row has')}</div>
         <h1 class="case-title">${t('A model log entry')}</h1></div>
         <span class="pill"><i class="fa-solid fa-clipboard-list"></i> ${esc(CASE.title)}</span></div>
       <section class="review-model">
@@ -159,7 +166,7 @@ export function createLog(ctx) {
         <div class="model-grid">
           <div class="card"><h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--alert)"></i> ${t('Not in the log')}</h3>
             <p class="muted" style="margin:0">${t('Tom\'s WhatsApp at 09:25: "probably Claire\'s fault" is a guess and blame, and the password must never be written down. Only facts and exact times.')}</p></div>
-          <div class="card">${counters(t('pairs handed in'))}</div>
+          <div class="card">${counters(online() ? t('entries handed in') : t('pairs handed in'))}</div>
         </div></section>`;
     setActions([RESTART, ['lClose', `${t('Close and see the results')} <i class="fa-solid fa-lock"></i>`, 'alert']]);
     update();
@@ -170,6 +177,8 @@ export function createLog(ctx) {
     return `<button class="entry card" data-entry="${i}">
       <div class="entry-head"><b>${t('Entry {n}', { n: i + 1 })}</b><span class="entry-score">${scoreOf(x.e)} / ${MAX_SCORE}</span></div>
       ${contactList(esc, x.e.contacts || '')}
+      ${hasRow(x.e) ? FIELDS.filter((f) => ['when', 'what', 'actions'].includes(f.key) && (x.e[f.key] || '').trim()).map((f) =>
+        `<div class="entry-field"><i class="fa-solid fa-${f.icon}"></i><span>${esc(x.e[f.key])}</span></div>`).join('') : ''}
       <p class="statement small">“${statementText(esc, x.e)}”</p>
       ${checkChips(esc, list)}</button>`;
   }
@@ -214,8 +223,9 @@ export function createLog(ctx) {
           <div class="card"><h3>${t('Contacts ticked')}</h3>${contactList(esc, x.e.contacts || '')}</div>
           <div class="card"><h3>${t('Holding statement')}</h3><p class="statement">“${statementText(esc, x.e)}”</p></div>
         </div>
-        <h3 style="margin:.2em 0 0">${t('Their paper log row: self-check')}</h3>
-        ${checkChips(esc, checks(x.e), true)}</section>`;
+        ${hasRow(x.e) ? `<h3 style="margin:.2em 0 0">${t('Their log row')}</h3>${logTable(esc, x.e)}<h3 style="margin:.2em 0 0">${t('Self-check')}</h3>`
+          : `<h3 style="margin:.2em 0 0">${t('Their paper log row: self-check')}</h3>`}
+        ${checkChips(esc, checks(x.e), !hasRow(x.e))}</section>`;
     } else {
       body = list.length ? `<section class="entries">${list.map(entryCard).join('')}</section>`
         : `<div class="card"><h3>${t('No entries yet')}</h3><p class="muted">${t('Nobody has written anything. Use the model log to discuss the case.')}</p></div>`;
@@ -260,7 +270,7 @@ export function createLog(ctx) {
   function downloadCsv() {
     const q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
     const list = entries();
-    const keys = ['contacts', 's1', 's2', 's3', 'self'];
+    const keys = ['contacts', 's1', 's2', 's3', ...FIELDS.map((f) => f.key), 'self'];
     const cks = checks({}).map((c) => c.key);
     const head = ['entry', 'nickname', ...keys, ...cks.map((k) => `check_${k}`), 'score'];
     const lines = list.map((x, i) => [i + 1, q(x.nick), ...keys.map((k) => q(x.e[k])), ...checks(x.e).map((c) => (c.ok ? 1 : 0)), scoreOf(x.e)].join(','));

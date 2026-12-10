@@ -503,3 +503,19 @@ td.good { color: var(--good); font-weight: 700; } td.trap { color: var(--alert);
 .lang-switch button { font: inherit; font-weight: 700; font-size: .78em; letter-spacing: .04em; border: 0; border-radius: 999px; padding: .35em .7em; background: transparent; color: var(--muted); cursor: pointer; }
 .lang-switch button.on { background: var(--purple, #9F54F6); color: #fff; }
 .timeline .tl-time small { display: block; font-size: .72em; font-weight: 700; color: var(--muted); line-height: 1.1; }
+
+/* Game 2 online: the log row typed on the website (wide on computers: facts left, form right) */
+.player.wide { max-width: 1180px; }
+.typed-layout { display: flex; flex-direction: column; gap: 16px; }
+.log-row.mine { border-color: var(--blue); } .log-row.mine .log-head { background: var(--blue); }
+@media (min-width: 900px) {
+  .typed-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-items: start; }
+  .typed-facts { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+}
+@media (max-width: 899px) {
+  .player .log-row:not(.phone) { grid-template-columns: 1fr; }
+  .player .log-row:not(.phone) .log-cell { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+.format-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin: .2em 0 .8em; }
+.format-pick button { font: inherit; font-weight: 700; font-size: .85em; padding: .5em 1em; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
+.format-pick button.on { border-color: var(--purple); background: rgba(159, 84, 246, .12); color: #5B23B0; }

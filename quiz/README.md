@@ -49,6 +49,13 @@ In pairs, with **one phone and the printed take-home sheet** per pair (print it 
 
 The 3 / 5 minutes and the 15 seconds are set at the top of [`log.js`](log.js) (`PLAN_MINUTES`, `LOG_MINUTES`, `REVEAL_SECONDS`).
 
+**Online session (no paper):** in the game 2 lobby, under *Where is the log written?*, pick **On the website (online)** (the default is *Paper sheet (in the room)*). Everything works the same, except:
+- Participants work **one entry each**, ideally on a **computer** (a phone works too). Share the link with **Copy link for the chat**.
+- **Part 2:** instead of the paper sheet, the participant page shows the facts as they arrive and a form with the 5 columns of Part B (date & time, logged by, what happened & evidence, affected, actions & who was called). On a computer the facts are on the left and the form on the right. It is saved as people type, and a new fact never interrupts the typing.
+- **Check:** each participant sees their own typed row (and the model, if they open it) above the self-check.
+- **Review:** the entry cards show the typed row, and the big view of an entry shows the full row next to its checks, so the trainer can discuss real entries anonymously. The CSV has the 5 columns too.
+- No Firebase rules change is needed (the 5 columns were already allowed).
+
 **Correct answers are not shown at the start**: the quiz is a diagnostic, the answers are covered during the session, and the same questions are asked again at the end. In the final quiz the trainer can reveal them on the main screen (*Show correct answer*).
 
 ## Try it now (demo mode)

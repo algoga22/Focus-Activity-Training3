@@ -153,4 +153,12 @@ export default {
   "· {n} inactive player": "· {n} joueur inactif",
   "· {n} inactive players": "· {n} joueurs inactifs",
   "Did not vote in the last 2 steps: not counted until they vote again": "N’a pas voté aux 2 dernières étapes : pas compté jusqu’à son prochain vote",
+  // Game 2 online (log typed on the website)
+  "Log the facts <b>on the website</b> as they arrive": "Consignez les faits <b>sur le site</b> au fur et à mesure",
+  "<b>Check</b> your log row against the model": "<b>Vérifiez</b> votre ligne de journal avec le modèle",
+  "Where is the log written?": "Où le journal est-il rédigé ?",
+  "Paper sheet (in the room)": "Fiche papier (en salle)",
+  "On the website (online)": "Sur le site (en ligne)",
+  "One entry each: a computer is best, a phone works too": "Une entrée par personne : idéalement un ordinateur, un téléphone fonctionne aussi",
+  "responders ready · {n} minutes · type your log on the website · then we review together, anonymously": "intervenants prêts · {n} minutes · rédigez votre journal sur le site · puis revue ensemble, de façon anonyme",
 };

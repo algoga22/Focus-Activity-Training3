@@ -41,6 +41,8 @@ async function firebaseBackend() {
     resetRoom(code, paths) { return update(r(`rooms/${code}`), Object.fromEntries([['state', LOBBY], ...paths.map((p) => [p, null])])); },
     // Pick the activity ('quiz' | 'quiz-after' | 'game' | null = menu). Answers are kept: the debriefs compare them
     setMode(code, mode) { return update(r(`rooms/${code}`), { mode, state: LOBBY }); },
+    // Game 2: where the log row is written: false = on the paper sheet (in the room), true = on the website (online session)
+    setLogOnline(code, online) { return set(r(`rooms/${code}/logOnline`), online); },
   };
 }
 
@@ -94,6 +96,7 @@ function localBackend() {
     async deleteRoom(code) { write(`rooms/${code}`, null); },
     async resetRoom(code, paths) { paths.forEach((p) => write(`rooms/${code}/${p}`, null)); write(`rooms/${code}/state`, LOBBY); },
     async setMode(code, mode) { write(`rooms/${code}/mode`, mode); write(`rooms/${code}/state`, LOBBY); },
+    async setLogOnline(code, online) { write(`rooms/${code}/logOnline`, online); },
   });
 }
 
