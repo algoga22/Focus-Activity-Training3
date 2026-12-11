@@ -18,7 +18,7 @@ export const PLAN_MINUTES = 3;
 export const LOG_MINUTES = 5;
 export const WRITE_MINUTES = PLAN_MINUTES + LOG_MINUTES;
 export const START_EVENTS = 3;     // facts known in part 1 (enough to decide the contacts)
-export const REVEAL_SECONDS = 15;  // part 2: one new fact every 15 seconds
+export const REVEAL_SECONDS = 30;  // part 2: one new fact every 30 seconds
 
 export const CASE = {
   title: 'The compromised treasurer email',

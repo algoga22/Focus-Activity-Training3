@@ -471,8 +471,13 @@ function logFacts() {
   const box = document.getElementById('facts');
   if (!box || s.phase !== 'write' || s.step !== 'log' || (s.shown || START_EVENTS) === factsShown) return;
   factsShown = s.shown || START_EVENTS;
+  // no auto-scroll: the screen stays where the participant is reading or writing; the new fact is highlighted.
+  // If they are below the list (writing), keep what they see in place when the list grows above it (browsers
+  // without scroll anchoring, e.g. some Safari versions, would push the form down).
+  const y0 = scrollY, b0 = box.getBoundingClientRect().bottom;
   box.innerHTML = caseTimeline(esc, 'phone', factsShown, true);
-  box.querySelector('.new')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const d = box.getBoundingClientRect().bottom - b0;
+  if (d && scrollY === y0 && b0 < innerHeight / 2) scrollBy(0, d);
   navigator.vibrate?.(20);
 }
 

@@ -43,11 +43,11 @@ Individually, **one entry each**: every participant uses their own phone and the
 2. **Part 1 · 3 min · on the phone:** the screen shows the first 3 facts (the fake login page, the 08:50 email, the €4,200 transfer), which are enough to decide:
    1. **Who to call now:** 5 right contacts (IT / M365 admin, bank fraud desk, police 113, CIRCL, CNPD within 72 h) and 3 trap cards.
    2. **Holding statement:** the three blanks of the template on the take-home sheet.
-3. **Part 2 · 5 min · on the paper sheet:** the other 5 facts appear on the screen and on the phones **one by one, every 15 seconds** (**Next fact now** shows the next one at once). Each participant decides what goes in the log and writes one row in **Part B** of the sheet (date & time, logged by, what happened & evidence, affected systems, data & people, actions taken & who was called).
+3. **Part 2 · 5 min · on the paper sheet:** the other 5 facts appear on the screen and on the phones **one by one, every 30 seconds** (**Next fact now** shows the next one at once). Each participant decides what goes in the log and writes one row in **Part B** of the sheet (date & time, logged by, what happened & evidence, affected systems, data & people, actions taken & who was called).
 4. **Check the sheets:** the model log on the main screen. On the phone, each participant ticks what their paper row really has (exact times, key facts, data and systems named, evidence kept, who was called and when, **no password**, **no guesses or blame**) and hands in.
 5. **Close and see the results:** the entries **anonymously** (Entry 1, 2, …) with their contacts, holding statement and the 9 checks (7 self-checks of the paper row + right contacts + holding statement, checked automatically). Click an entry to show it big and discuss it. **Model log** shows a good answer, **Results** the share of entries that pass each check, the contacts forgotten and the trap contacts ticked. Each phone shows its own checks and the model log.
 
-The 3 / 5 minutes and the 15 seconds are set at the top of [`log.js`](log.js) (`PLAN_MINUTES`, `LOG_MINUTES`, `REVEAL_SECONDS`).
+The 3 / 5 minutes and the 30 seconds are set at the top of [`log.js`](log.js) (`PLAN_MINUTES`, `LOG_MINUTES`, `REVEAL_SECONDS`).
 
 **Online session (no paper):** in the game 2 lobby, under *Where is the log written?*, pick **On the website (online)** (the default is *Paper sheet (in the room)*). Everything works the same, except:
 - Participants work **one entry each**, ideally on a **computer** (a phone works too). Share the link with **Copy link for the chat**.
