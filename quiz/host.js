@@ -230,7 +230,7 @@ function buildMenu() {
         ${done(AFTER)}<span class="go">${t('Open the final quiz')} <i class="fa-solid fa-arrow-right"></i></span>
       </button>
     </section>
-    <p class="muted"><i class="fa-solid fa-circle-info"></i> ${t("Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data.")} · <a href="demos/" target="_blank"><i class="fa-solid fa-circle-play"></i> ${t('Watch the demo videos')}</a></p>`;
+    <p class="muted"><i class="fa-solid fa-circle-info"></i> ${t("Participants join once with the QR code (next screen) and stay connected when you switch. The results of every activity are kept until you delete the room's data.")} · <a href="demos/" target="_blank"><i class="fa-solid fa-circle-play"></i> ${t('Watch the demo videos')}</a> · <a href="desk-sheet/" target="_blank"><i class="fa-solid fa-file-pdf"></i> ${t('Desk sheet (PDF)')}</a></p>`;
   setActions([]);
 }
 $('#main').addEventListener('click', (e) => { const b = e.target.closest('.menu-card[data-act], .format-pick [data-act]'); if (b) actions[b.dataset.act]?.(); });
